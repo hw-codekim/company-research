@@ -1,0 +1,473 @@
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+    background: #F5F7FA;
+    color: #14213D;
+}
+
+.site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #14315C;
+    color: #fff;
+    padding: 18px 24px;
+    box-shadow: 0 2px 8px rgba(20, 33, 61, 0.15);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+.site-header h1 { margin: 0; font-size: 1.2rem; font-weight: 700; }
+.site-header .sub { font-size: 0.75rem; color: #9FB3D1; margin-top: 2px; }
+
+.header-left {
+    display: flex;
+    align-items: flex-end;
+    gap: 28px;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.header-contact { font-size: 0.8rem; color: #D7E0EC; white-space: nowrap; }
+.header-contact a, .header-contact a:visited { color: #D7E0EC; text-decoration: none; }
+.header-contact a:hover { text-decoration: underline; }
+/* 페이지마다 제목 글자수가 달라서 그 뒤에 바로 붙는 nav 시작 위치가 페이지마다 밀렸다 당겨졌다
+   했음(예: "CHART" vs "실적 스크리닝") - 제목 칸 너비를 고정해서 메뉴 위치를 페이지 간에 통일 */
+.header-left > div:first-child {
+    min-width: 150px;
+}
+
+/* 링크의 방문(visited) 상태는 브라우저 기본 스타일(a:visited)이 클래스 선택자보다
+   우선순위가 높아서 color가 무시되기 쉽다 - :link/:visited를 명시해서 클릭 전후
+   색이 안 바뀌게 고정한다. */
+.header-btn {
+    display: inline-block;
+    font-size: 1.2rem;
+    font-weight: 700;
+    background: #2F5FA3;
+    padding: 6px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.header-btn,
+.header-btn:link,
+.header-btn:visited,
+.header-btn:hover,
+.header-btn:active {
+    color: #fff;
+}
+.header-btn:hover { background: #3A6FBA; }
+
+/* 상단 메뉴(글자만, 버튼 배경 없음) - 방문 후 색 바뀌지 않도록 :link/:visited 명시 */
+.site-nav {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    margin-top: 10px;
+}
+.site-nav a {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+    padding-bottom: 6px;
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+.site-nav a,
+.site-nav a:link,
+.site-nav a:visited {
+    color: #9FB3D1;
+}
+.site-nav a:hover,
+.site-nav a:active {
+    color: #fff;
+}
+.site-nav a.active {
+    color: #fff;
+    font-weight: 700;
+    border-bottom: 2px solid #5B9BFF;
+}
+
+.visitor-badge {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.8rem; color: #D7E0EC;
+}
+.visitor-badge .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #4CAF50; display: inline-block;
+}
+.visitor-sep { color: #4A5F82; }
+.hits-badge { display: inline-flex; align-items: center; line-height: 0; }
+.hits-badge img { height: 20px; display: block; }
+
+.container { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; }
+
+.page-note {
+    background: linear-gradient(135deg, #EAF0FA 0%, #F7FAFF 100%);
+    border: 1px solid #D7E0EC;
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+}
+.page-note-kicker {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #2F5FA3;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+.page-note-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #14213D;
+    margin-bottom: 10px;
+}
+.page-note-body {
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: #3A4A63;
+}
+
+.search-bar {
+    display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;
+}
+.search-bar select, .search-bar input {
+    padding: 8px 12px;
+    border: 1px solid #D7E0EC;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    background: #fff;
+    color: #14213D;
+}
+.search-bar select { min-width: 140px; }
+.search-bar input { flex: 1 1 240px; min-width: 200px; }
+.list-excel-btn {
+    padding: 8px 14px;
+    border: 1px solid #2F5FA3;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: #fff;
+    color: #2F5FA3;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.list-excel-btn:hover { background: #2F5FA3; color: #fff; }
+
+.toggle-row { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-bottom: 14px; }
+.toggle-row .unreported-toggle { margin-bottom: 0; }
+.unreported-toggle {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.8rem; color: #14213D;
+    margin-bottom: 14px; cursor: pointer;
+}
+.unreported-toggle input { cursor: pointer; }
+.unreported-note { color: #999; font-size: 0.72rem; }
+
+.summary-line {
+    font-size: 0.8rem; color: #14213D; margin-bottom: 10px;
+}
+.summary-datetime { color: #2F5FA3; font-weight: 600; }
+
+.index-box {
+    background: #fff;
+    border: 1px solid #D7E0EC;
+    border-radius: 4px;
+    margin-bottom: 14px;
+}
+.index-scroll { overflow-x: auto; }
+.index-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    white-space: nowrap;
+}
+.index-table th, .index-table td {
+    padding: 8px 10px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.index-table thead th {
+    font-weight: 600;
+    color: #888;
+    background: #FAFBFD;
+    border-bottom: 1px solid #D7E0EC;
+}
+.index-table tbody tr:not(:last-child) td { border-bottom: 1px solid #EEF1F6; }
+.index-table td.index-name { text-align: left; font-weight: 700; color: #14315C; }
+.index-table td.index-loading { color: #999; padding: 16px; }
+
+.list-wrap {
+    background: #fff;
+    border: 1px solid #D7E0EC;
+    border-radius: 4px;
+    /* overflow:hidden을 쓰면 이 박스가 sticky의 기준 스크롤 컨테이너가 돼버려서
+       헤더 고정이 깨지므로 대신 헤더 자체 모서리만 둥글게 처리한다. */
+}
+
+.sr-header, .sr-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px;
+    font-size: 12px;
+}
+.sr-header {
+    font-weight: 600;
+    color: #888;
+    background: #FAFBFD;
+    border-bottom: 1px solid #D7E0EC;
+    border-radius: 4px 4px 0 0;
+    position: sticky;
+    top: var(--site-header-h, 0px);  /* 사이트 헤더(sticky) 바로 아래에 고정 - 값은 nav.js가 설정 */
+    z-index: 10;
+}
+.sr-header .sortable { cursor: pointer; user-select: none; }
+.sr-header .sortable:hover { color: #14315C; }
+.sr-header .sortable.sort-active { color: #14315C; }
+.sr-header .sortable.sort-asc::after  { content: " \25B2"; font-size: 9px; }
+.sr-header .sortable.sort-desc::after { content: " \25BC"; font-size: 9px; }
+.sr-row {
+    border-bottom: 1px solid #EEF1F6;
+    cursor: pointer;
+    /* 화면 밖 행은 렌더링(레이아웃/페인트)을 건너뛰어 종목수가 많아져도 반응성을 유지한다.
+       contain-intrinsic-size는 처음 측정 전까지 쓸 스크롤 높이 추정값(auto는 실제 측정 후 그 값을 기억). */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 31px;
+}
+.sr-row:hover { background: #F5F8FC; }
+.sr-row.active { background: #EDF2F8; }
+.unreported-noclick .sr-row { cursor: default; }
+.unreported-noclick .sr-row:hover { background: none; }
+.unreported-noclick .sr-arrow { visibility: hidden; }
+/* 다음 분기(예: 3Q26) 실적이 이미 나온 기업 - 금일 발표(노랑)가 우선하도록 today 규칙보다 앞에 둔다 */
+.sr-row-next { background: #EAF6EC; }
+.sr-row-next:hover { background: #DCF0E0; }
+.sr-row-next.active { background: #D2EBD7; }
+.next-q-badge {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: #2E8B57;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    vertical-align: middle;
+}
+.base-q-badge {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: #E5E8EC;
+    color: #555;
+    font-size: 9px;
+    font-weight: 700;
+    vertical-align: middle;
+}
+.next-q-legend { padding: 1px 6px; border-radius: 3px; background: #EAF6EC; color: #2E8B57; font-weight: 600; }
+.sr-row-today { background: #FFF8E6; }
+.sr-row-today:hover { background: #FFF1CC; }
+.sr-row-today.active { background: #FFEFC2; }
+.new-badge {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: #E8702A;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    vertical-align: middle;
+}
+.sr-arrow { flex: 0 0 14px; color: #14315C; font-size: 11px; text-align: center; }
+/* 분기실적은 컬럼이 많아 기본 폭(1100px)에선 종목명이 잘려서 이 페이지만 넓힌다 */
+.page-q2 .container { max-width: 1320px; }
+@media (min-width: 701px) { .page-q2 .sr-name { min-width: 170px; } }
+.sr-name {
+    flex: 2 1 180px; font-weight: 500; color: #14213D;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sr-sector {
+    flex: 0 0 74px; font-size: 11px; color: #14213D; text-align: center;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sr-market { flex: 0 0 40px; font-size: 11px; color: #14213D; text-align: center; }
+.sr-mktcap { flex: 0 0 64px; text-align: center; color: #14213D; font-variant-numeric: tabular-nums; }
+/* 매출/영업이익은 "1,714,995억"처럼 자릿수가 커서 줄어들면 두 줄로 줄바꿈되던 문제 -
+   flex-shrink을 0으로 고정해서 다른 컬럼이 줄어들어도 이 컬럼만은 항상 폭을 유지 */
+.sr-num { flex: 0 0 92px; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sr-yoy { flex: 0 0 40px; text-align: center; font-variant-numeric: tabular-nums; }
+.sr-opm { flex: 0 0 50px; text-align: center; }
+.sr-cons { flex: 0 0 84px; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; color: #5A6B85; }
+.sr-consdiff { flex: 0 0 54px; text-align: center; font-variant-numeric: tabular-nums; }
+.sr-per { flex: 0 0 52px; text-align: center; font-variant-numeric: tabular-nums; }
+.sr-price { flex: 0 0 68px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 500; }
+.sr-daychg { flex: 0 0 50px; text-align: center; font-variant-numeric: tabular-nums; }
+.sr-rptchg { flex: 0 0 50px; text-align: center; font-variant-numeric: tabular-nums; }
+.sr-chg { flex: 0 0 54px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
+.sr-mdd { flex: 0 0 52px; text-align: center; font-variant-numeric: tabular-nums; color: #2F5FA3; }
+
+.sr-sector-group-title {
+    font-size: 12px; font-weight: 700; color: #14315C;
+    background: #F5F8FC; padding: 6px 12px; border-bottom: 1px solid #D7E0EC;
+}
+.sr-detail { padding: 10px 12px 16px; background: #FAFBFD; border-bottom: 1px solid #EEF1F6; }
+.screen-chart-status { font-size: 0.8rem; color: #888; padding: 20px 0; text-align: center; }
+.screen-chart-wrap { display: none; }
+.screen-chart-row { display: flex; flex-wrap: wrap; gap: 0; align-items: stretch; }
+.screen-chart-row .graph-wrap { flex: 1 1 0; min-width: 260px; }
+.chart-resize-handle {
+    flex: 0 0 14px;
+    width: 14px;
+    cursor: col-resize;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.chart-resize-handle::after {
+    content: "";
+    width: 4px;
+    height: 36px;
+    border-radius: 3px;
+    background: #D7E0EC;
+    transition: background 0.15s;
+}
+.chart-resize-handle:hover::after,
+.chart-resize-handle.dragging::after {
+    background: #A9843F;
+}
+.graph-wrap {
+    background: #ffffff;
+    border: 1px solid #D7E0EC;
+    border-radius: 3px;
+    padding: 12px;
+    max-width: 100%;
+    overflow: hidden;
+}
+.graph-wrap canvas { height: 260px !important; }
+.graph-title {
+    font-size: 12px; font-weight: 700; color: #14315C;
+    margin-bottom: 8px; text-align: center;
+}
+.graph-title-row {
+    position: relative;
+    margin-bottom: 8px;
+}
+.graph-title-row .graph-title { margin-bottom: 0; }
+.excel-download-link {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: underline;
+}
+.excel-download-link,
+.excel-download-link:link,
+.excel-download-link:visited {
+    color: #2F5FA3;
+}
+.excel-download-link:hover,
+.excel-download-link:active {
+    color: #B4342A;
+}
+
+.placeholder { color: #999; font-size: 0.85rem; padding: 24px; text-align: center; }
+
+.site-footer {
+    text-align: center; font-size: 0.75rem; color: #999; padding: 30px 0 10px;
+}
+
+.scroll-top-btn {
+    position: fixed;
+    right: 20px;
+    bottom: 24px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 20px;
+    background: #14315C;
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(20, 33, 61, 0.3);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+    z-index: 100;
+}
+.scroll-top-btn.visible { opacity: 1; visibility: visible; transform: translateY(0); }
+.scroll-top-btn:hover { background: #1D4278; }
+
+@media (max-width: 700px) {
+    .site-header { flex-wrap: wrap; row-gap: 8px; }
+    .header-left { gap: 14px; flex-wrap: wrap; row-gap: 6px; }
+
+    .search-bar select, .search-bar input { flex: 1 1 100%; min-width: 0; }
+
+    .sr-header { display: none; }
+    .sr-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px 10px;
+        padding: 10px 12px;
+        contain-intrinsic-size: auto 174px;
+    }
+    .sr-row .sr-arrow { display: none; }
+    .sr-row .sr-name {
+        grid-column: 1 / -1;
+        white-space: normal;
+        font-size: 13px;
+        margin-bottom: 2px;
+    }
+    .sr-row > span:not(.sr-name) {
+        flex: none;
+        display: flex;
+        justify-content: space-between;
+        text-align: left;
+        font-size: 11px;
+    }
+    .sr-row > span:not(.sr-name)::before {
+        content: attr(data-label);
+        color: #999;
+        font-weight: 400;
+        margin-right: 6px;
+    }
+
+    .screen-chart-row { flex-direction: column; }
+    .screen-chart-row .graph-wrap { flex: 1 1 auto !important; }
+    .chart-resize-handle { display: none; }
+    .graph-wrap { padding: 8px; }
+    .graph-wrap canvas { height: 180px !important; }
+}
+
+/* 스마트폰 공통(2026-09-26): 헤더를 얇게, 메뉴는 한 줄 가로 스크롤, 본문 여백 축소 */
+@media (max-width: 700px) {
+    .site-header { padding: 10px 12px 0; }
+    .site-header h1 { font-size: 1.05rem; }
+    .site-header .sub { display: none; }
+    .header-left { width: 100%; display: block; }
+    .header-left > div:first-child { min-width: 0; }
+    .site-nav {
+        gap: 18px; margin-top: 6px; padding-bottom: 2px;
+        overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+        flex-wrap: nowrap; max-width: 100%;
+    }
+    .site-nav::-webkit-scrollbar { display: none; }
+    .site-nav a { font-size: 0.88rem; flex: 0 0 auto; padding-bottom: 8px; }
+    .header-right { display: none; }
+    .container { padding: 12px 10px 48px; }
+    .scroll-top-btn { right: 12px; bottom: 12px; }
+}
