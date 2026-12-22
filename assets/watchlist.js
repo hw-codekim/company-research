@@ -1,10 +1,12 @@
 // 종목서칭 → 관심종목 (data/watchlist.json, collector/export_watchlist.py)
 // 2026-12-19 교체: 매수 후보 풀 후보1·후보2 표(1일·3일·1주·1M·6M·YTD) + 아래 3개월 차트(50·150일선, 거래량)
+// 12/22: 같은 JS로 '초입' 페이지(entry.html, data-src="data/entry.json")도 그림. tier.extra = [[키, 제목, 단위]] 추가 열
 let wlData = null, wlObs = null;
+const WL_SRC = document.body.dataset.src || "data/watchlist.json";
 const WL_COLS = [["d1", "1일"], ["d3", "3일"], ["w1", "1주"], ["m1", "1M"], ["m6", "6M"], ["ytd", "YTD"]];
 
 async function wlLoad() {
-    try { wlData = await (await fetch("data/watchlist.json?t=" + Date.now())).json(); }
+    try { wlData = await (await fetch(WL_SRC + "?t=" + Date.now())).json(); }
     catch (e) { document.getElementById("wl-tables").innerHTML = '<p class="placeholder">데이터를 불러오지 못했습니다.</p>'; return; }
     document.getElementById("wl-generated-at").textContent = `${wlData.asof || "-"} 종가 · 갱신 ${wlData.generated_at}`;
     wlRender();
@@ -19,17 +21,26 @@ const wlFlowCell = (v, sig, cap) => v == null ? "<td>-</td>" :
     `<td class="${sig ? "wl-sig" : wlCls(v)}" title="시총 대비 ${cap ?? "-"}%">${v > 0 ? "+" : ""}${v.toLocaleString()}억${sig ? " ✔" : ""}</td>`;
 const wlBadges = it => (it.fsig ? '<span class="wl-badge f">외국인 유입</span>' : "") + (it.isig ? '<span class="wl-badge i">기관 유입</span>' : "");
 
+const wlExtra = (it, [k, , u]) => {
+    const v = it[k];
+    if (v == null) return "<td>-</td>";
+    return u === "%" ? `<td class="${wlCls(v)}">${v > 0 ? "+" : ""}${v.toFixed(1)}%</td>` : `<td>${v}${u}</td>`;
+};
+
 function wlTable(t) {
+    const ex = t.extra || [];
     const nf = t.items.filter(it => it.fsig || it.isig).length;
     const head = `<h2 class="dp-h">⭐ ${t.title} <span>${t.desc} · ${t.items.length}종목${nf ? ` · 최근 5일 수급 유입 ${nf}종목` : ""}</span></h2>`;
     if (!t.items.length) return head + '<p class="placeholder">아직 종목이 없습니다.</p>';
     const rows = t.items.map((it, i) => `<tr><td class="n">${i + 1}</td>
         <td><a href="https://hw-codekim.github.io/stock-screening/stock-search.html#${it.code}" target="_blank" rel="noopener" class="wl-name">${it.name}</a> <span class="wl-code">${it.code}</span>${wlBadges(it)}</td>
         <td class="sec">${it.sm}</td><td>${wlCap(it.cap)}</td><td class="b">${it.close.toLocaleString()}</td>
+        ${ex.map(e => wlExtra(it, e)).join("")}
         ${WL_COLS.map(([k]) => `<td class="${wlCls(it[k])}">${wlPct(it[k])}</td>`).join("")}
         ${wlFlowCell(it.f5, it.fsig, it.fcap)}${wlFlowCell(it.i5, it.isig, it.icap)}
         <td><a href="#wl-c-${it.code}" class="wl-jump">차트</a></td></tr>`).join("");
     return head + `<div class="dp-wrap"><table class="dp-table wl-table"><thead><tr><th></th><th>종목</th><th>업종</th><th>시총</th><th>종가</th>
+        ${ex.map(([, l]) => `<th>${l}</th>`).join("")}
         ${WL_COLS.map(([, l]) => `<th>${l}</th>`).join("")}<th>외국인 5일</th><th>기관 5일</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 

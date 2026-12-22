@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>초입 - 기업분석 노트</title>
+<link rel="stylesheet" href="assets/style.css?v=9">
+<link rel="stylesheet" href="assets/kr-charts.css?v=6">
+<link rel="stylesheet" href="assets/daily-page.css?v=5">
+<link rel="stylesheet" href="assets/watchlist.css?v=3">
+</head>
+<body data-src="data/entry.json">
+
+<header class="site-header">
+    <div class="header-left">
+        <div>
+            <h1>정배열 초입</h1>
+            <div class="sub">미너비니 추세 템플릿을 막 충족한 종목 · 기간별 수익률 · 3개월 차트</div>
+        </div>
+        <nav class="site-nav" style="display:flex;gap:18px;margin-top:6px"><a href="index.html">기업분석</a><a href="watchlist.html">관심종목</a><a href="entry.html">초입</a></nav>
+    </div>
+</header>
+
+<div class="container">
+    <p class="kc-note">정배열 초입 · 최근 거래일 종가 기준 · <span id="wl-generated-at"></span></p>
+    <div id="wl-tables"><p class="placeholder">불러오는 중...</p></div>
+    <h2 class="dp-h">📊 3개월 차트 <span>일봉 · 주황 50일선 · 회색 150일선 · 아래 거래량</span></h2>
+    <div id="wl-charts"></div>
+    <details class="wl-help">
+        <summary>데이터 설명</summary>
+        <ul>
+            <li>추세 템플릿(미너비니) = 종가 &gt; 50일선 &gt; 150일선 &gt; 200일선, 200일선이 22거래일 전보다 높음, 52주 저가보다 +30% 이상, 52주 고가에서 -25% 이내. 이동평균은 종가로 직접 계산합니다.</li>
+            <li>초입 = 이번에 템플릿을 연속 충족한 지 10거래일 이내(그 전 60거래일 중 충족한 날 10일 이하), 1~2개월 전 200일선 22일 기울기 +2% 이하(막 상승 전환), 종가가 50일선 위 0~15%, 시총 1,000억 이상.</li>
+            <li>충족 = 템플릿을 연속 충족한 날 수(1 = 오늘 처음). 50일선 = 종가의 50일선 대비 위치. 52주 고가 = 52주 최고 종가 대비. 200일선 기울기 = 최근 22거래일 200일선 상승률.</li>
+            <li>정렬 = 최근 5일 거래대금이 직전 60일 평균보다 많이 늘어난 순. 매일 15:40 일일 업데이트 때 갱신됩니다.</li>
+            <li>수익률·수급 설명은 관심종목 페이지와 같습니다. 백테스트로 검증하지 않은 관찰용 목록입니다. 매수 추천이 아닙니다.</li>
+        </ul>
+    </details>
+</div>
+
+<button id="scroll-top-btn" class="scroll-top-btn" title="맨 위로">▲ 최상위</button>
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<script src="assets/watchlist.js?v=4"></script>
+</body>
+</html>
