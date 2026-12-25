@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>카페24 (042000) - AI 에이전트 쇼핑 기대가 이익보다 먼저 - 기업분석 노트</title>
+<style>
+/* Layout: 네이버 블로그 글 한 편처럼. 가운데 좁은 본문, ■ 소제목, 개조식 문장, 회색 테두리 표, 민트 형광펜 */
+:root{
+  --bg:#FFFFFF; --fg:#222222; --sub:#464646; --muted:#888888; --line:#E3E3E3; --cell:#F7F7F7;
+  --mark:#FFF3A3; --point:#444444; --warn:#D9534F;
+  --font:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif;
+  color-scheme:light;
+}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.85}
+.post{max-width:760px;margin:0 auto;padding-block:36px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.cat{font-size:13px;color:var(--point)}
+h1{font-size:28px;font-weight:700;margin:6px 0 10px;line-height:1.4;text-wrap:balance}
+.meta{font-size:13px;color:var(--muted);padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:28px}
+p{margin:0 0 4px;color:var(--sub)}
+.gap{height:22px}
+h2{font-size:19px;font-weight:700;margin:34px 0 10px;color:var(--fg)}
+h3{font-size:16px;font-weight:700;margin:18px 0 4px;color:var(--fg)}
+.d{padding-left:12px;text-indent:-12px}
+.m{background:linear-gradient(transparent 8%,var(--mark) 8%);font-weight:700;color:var(--fg);padding:0 2px}
+b{color:var(--fg)}
+.hr{width:120px;height:1px;background:#BBBBBB;margin:40px auto}
+.box{overflow-x:auto;margin:12px 0 6px}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:14.5px;line-height:1.6}
+th,td{border:1px solid #D6D6D6;padding:8px 10px;text-align:left;vertical-align:top;color:var(--sub)}
+th{background:var(--cell);color:var(--fg);font-weight:700;text-align:center}
+td.c{text-align:center;vertical-align:middle}
+th,td{word-break:keep-all;overflow-wrap:normal}
+th{white-space:nowrap}
+td .sm{font-size:12.5px;color:var(--muted)}
+.flow{font-size:15px;border:1px solid #D6D6D6;padding:14px 16px;margin:12px 0;line-height:2.1;color:var(--sub);overflow-x:auto}
+.flow span{white-space:nowrap}
+.flow .me{background:var(--mark);font-weight:700;color:var(--fg);padding:0 3px}
+.quote{border-left:3px solid #BBBBBB;padding:4px 0 4px 14px;margin:14px 0;color:var(--sub);font-size:15px}
+a{color:#1F6FA8;text-decoration:underline;word-break:break-all}
+.chart{border:1px solid #D6D6D6;padding:12px;margin:12px 0 6px;overflow-x:auto}
+.chart svg{display:block;width:100%;min-width:500px;height:auto}
+.chart text{font-family:var(--font);font-size:12px;fill:#666666}
+.part{margin:44px 0 -18px;font-size:13px;font-weight:700;color:var(--point);letter-spacing:.5px;border-bottom:2px solid var(--point);padding-bottom:4px}
+.part span{font-weight:400;color:var(--muted);margin-left:6px}
+.note{background:#FFF9E6;border:1px dashed #E2C46B;padding:8px 12px;margin:14px 0 4px;font-size:14px;line-height:1.7;color:#5C4A16}
+.note .nt{display:block;font-size:12px;font-weight:700;color:#A67C00;margin-bottom:2px}
+.tog{display:inline-block;font-size:13px;color:var(--muted);margin:-14px 0 18px;cursor:pointer}
+body:has(#nt:not(:checked)) .note{display:none}
+.small{font-size:13px;color:var(--muted)}
+.end{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.7}
+.topbar{max-width:760px;margin:0 auto;padding:14px 16px 0;display:flex;gap:18px;font-size:13px}
+.topbar a{color:#888;text-decoration:none}
+.topbar a:hover{color:#1F6FA8;text-decoration:underline}
+.quote{margin:6px 0 14px;padding:8px 12px;border-left:3px solid #444444;background:#F5F5F5;color:#555;font-style:italic;font-size:14px}
+.figrow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}.figrow .fig{flex:1 1 30%;margin:0;min-width:150px}.figrow .fig p{font-size:12px;text-align:center;margin:4px 0 0;color:#888}
+.sec{margin:80px 0 4px;padding:16px 0 12px;border-top:4px solid #222;border-bottom:1px solid #222;font-size:25px;font-weight:700;color:#222;letter-spacing:-.3px}
+.sec .no{font-size:15px;color:#9A9A9A;margin-right:10px}
+.sec .ds{display:block;font-size:13.5px;font-weight:400;color:var(--muted);margin-top:2px;letter-spacing:0}
+.subc{margin:44px 0 -18px;display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:700;color:#444}
+.subc::before{content:"";width:4px;height:16px;background:#E2A400}
+.subc::after{content:"";flex:1;border-bottom:1px dashed #C8C8C8}
+.toc{border:1px solid #D6D6D6;background:#FAFAFA;padding:10px 14px;margin:0 0 10px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 16px}
+.toc b{width:100%;font-size:13px;color:#666}
+.toc a{color:#333;text-decoration:none;border-bottom:1px solid #CCC}
+table.nv th{background:#F2F2F2;font-weight:700;color:#333;white-space:nowrap}
+table.nv td.r{text-align:right;white-space:nowrap}
+table.nv tr.tot td{background:#FAFAFA}
+.up{color:#D9534F}.dn{color:#2F6EBA}
+.hsm{font-size:13px;font-weight:400;color:var(--muted)}
+</style>
+<style>
+.pick{border:2px solid var(--point);padding:6px 16px 14px;margin:22px 0}
+.pick h3{margin-top:12px;color:var(--fg)}
+.fig{border:1px solid #D6D6D6;padding:10px;margin:12px 0 4px;background:#fff}
+.fig img{display:block;max-width:100%;height:auto;margin:0 auto}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../index.html">← 기업분석 목록</a></div>
+<div class="post">
+<div class="cat">기업분석 · 인터넷 · 이커머스 플랫폼(자사몰 구축·결제) · 카페24 (042000, 코스닥)</div>
+<h1>카페24(042000) - AI 에이전트 쇼핑 기대가 1개월 +87%로 먼저 반영. 이익은 2개 분기 연속 감소, 시가총액 5,646억</h1>
+<div class="meta">작성 2026-12-25 · 기준 주가 2026-12-24 종가 23,350원 · 판정 <b>관망</b></div>
+<div class="toc"><b>목차</b><a href="#s01">01 산업분석</a><a href="#s02">02 업체 비교</a><a href="#s03">03 기업개요</a><a href="#s04">04 기업분석</a><a href="#s05">05 투자 아이디어·리스크</a><a href="#s06">06 결론</a></div>
+
+<div class="sec" id="s01"><span class="no">01</span>산업분석<span class="ds">온라인 쇼핑 성장 둔화와 AI 에이전트 쇼핑</span></div>
+<div class="subc">수요</div>
+<h2>■ 국내 온라인 쇼핑 거래액 - 성장률 4.8%로 둔화</h2>
+<div class="box"><table class="nv">
+<tr><th>(조 원)</th><th>2021</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th></tr>
+<tr><td>국내 온라인 쇼핑 거래액</td><td class="r">192.7</td><td class="r">216.1</td><td class="r">242.2</td><td class="r">262.4</td><td class="r"><b>274.9</b></td></tr>
+<tr><td>증가율</td><td class="r">21.8%</td><td class="r">12.2%</td><td class="r">12.0%</td><td class="r">8.3%</td><td class="r"><b>4.8%</b></td></tr>
+</table></div>
+<p class="small">자료: 국가데이터처 온라인쇼핑동향조사(2026.03.09 기준), 상장사 사업보고서 인용</p>
+<p>2025년 국내 온라인 쇼핑 거래액은 274.9조 원으로 <span class="m">증가율 4.8%</span>, 4년 연속 둔화했다. 소매판매(655조) 중 온라인 비중은 42.0%로 최고치지만 침투율 상승 속도는 연 1%p 수준이다. 글로벌 전자상거래는 2025년 6.42조 달러(+5.4%, eMarketer), 2026년 +7.2% 회복 전망이다.</p>
+<p>시장 전체가 한 자릿수로 자라는 구간에서는 플랫폼 간 점유율 이동과 거래당 수익(수수료율·부가서비스)이 성장을 결정한다. 판매자 쪽에서는 오픈마켓 수수료 부담을 피하려는 브랜드 자사몰(D2C), 인플루언서·크리에이터 커머스, 유튜브 쇼핑 연동 수요가 이어지고 있다.</p>
+
+<div class="subc">AI 쇼핑</div>
+<h2>■ AI 에이전트 출시 집중 - 11~12월</h2>
+<p>국내 AI 에이전트가 11~12월에 몰려 나왔다. 피클(10월 베타, 12/15 DAU 150만), Meta Muse(12/10), 카카오 톡톡박사·모두의 AI(12/15), NAVER Bird(12/16)다. 공통 기능은 검색을 넘어 <b>예약·주문·결제까지 대신 실행</b>하는 것이다.</p>
+<div class="fig"><img src="img/sk_20261217_cafe24_p2_agents.png" alt="SK증권 「AI 에이전트: 플랫폼 위의 플랫폼, 이용자 접점 재편과 수익 모델 변화」(2026.12.17) p.2 국내 출시된 AI 에이전트 비교" loading="lazy"></div>
+<p class="small">출처: SK증권 「AI 에이전트: 플랫폼 위의 플랫폼, 이용자 접점 재편과 수익 모델 변화」(2026.12.17) p.2 국내 출시된 AI 에이전트 비교</p>
+
+<p>이용자 증가 속도가 빠르다. 피클 DAU는 11/16 약 9만 명에서 12/14 41만 명으로 4.5배, Muse는 출시 1주 만에 27만 명이다(센서타워).</p>
+<div class="fig"><img src="img/nh_20261217_cafe24_p2_dau.png" alt="NH투자증권 「플랫폼산업 - Agent AI 시대로의 패러다임 변화」(2026.12.17) p.2 그림2 피클과 Muse의 DAU (센서타워)" loading="lazy"></div>
+<p class="small">출처: NH투자증권 「플랫폼산업 - Agent AI 시대로의 패러다임 변화」(2026.12.17) p.2 그림2 피클과 Muse의 DAU (센서타워)</p>
+
+
+<h2>■ 구매 여정 변화 - 단계별 광고에서 거래 중개 수수료로</h2>
+<div class="fig"><img src="img/sk_20261217_cafe24_p2_journey.png" alt="SK증권 「AI 에이전트: 플랫폼 위의 플랫폼」(2026.12.17) p.2 에이전트 도입 후 소비자 구매 여정 변화" loading="lazy"></div>
+<p class="small">출처: SK증권 「AI 에이전트: 플랫폼 위의 플랫폼」(2026.12.17) p.2 에이전트 도입 후 소비자 구매 여정 변화</p>
+
+<p>기존 구매는 검색 → 상품 탐색 → 가격 비교 → 구매 순서이고, 플랫폼은 단계마다 광고(검색광고·쇼핑광고·추천광고)로 돈을 번다. 에이전트는 탐색·비교를 한 번에 처리해 <span class="m">중간 광고 접점이 줄어든다</span>. NH는 수익 모델이 검색광고에서 에이전트가 만든 거래의 수수료로 옮겨 갈 것으로 본다. SK는 "접점은 흔들리나 거래 인프라(결제·물류·상품 데이터)는 유효"하다고 정리했다.</p>
+<p>업종 함의는 둘로 갈린다. ① 광고 대행·검색광고 매출은 감소 압력. ② 에이전트가 읽을 수 있는 상품 데이터와 주문·결제 연결을 가진 사업자는 거래 경로를 유지한다.</p>
+
+<h2>■ 해외 - Shopify, ChatGPT 체크아웃 기본 적용(11/23)</h2>
+<p>Shopify는 2026년 11월 23일부터 적격 상점에 ChatGPT 안 결제(에이전틱 체크아웃)를 기본으로 켰다. ChatGPT·구글·MS Copilot·메타 채널에 별도 판매 수수료는 받지 않는다. AI 비서 경유 주문은 아직 분기 GMV의 극히 일부라는 분석이 많다. Shopify 선행 PER은 약 79배(섹터 중간값 19배)다.</p>
+<p><b>시사점:</b> 에이전트 채널 자체는 플랫폼에 새 수수료를 주지 않는다. 플랫폼 수익은 거래액 증가 → 결제·부가서비스 매출이라는 기존 경로로만 늘어난다.</p>
+<p class="small">자료: Shopify Help Center 「Agentic storefronts」, Shopify Community(2026.11), TipRanks(2026.12, 선행 PER)</p>
+
+<h2>■ 매출과 연관된 지표</h2>
+<div class="box"><table class="nv">
+<tr><th>지표</th><th>최근 값</th><th>연결 경로</th></tr>
+<tr><td>국내 온라인 쇼핑 거래액 증가율 (국가데이터처, 월간)</td><td class="r">2025년 +4.8%</td><td>자사몰 거래액 → 결제 수수료 매출</td></tr>
+<tr><td>국내 AI 에이전트 DAU (센서타워)</td><td class="r">피클 41만(12/14)</td><td>AI 경유 방문·주문 → 거래액</td></tr>
+<tr><td>디지털 광고 단가·검색광고 집행</td><td class="r">-</td><td>광고 대행(마케팅) 매출, 에이전트 확산 시 감소 압력</td></tr>
+<tr><td>PG 원가(카드·간편결제 수수료)</td><td class="r">-</td><td>자체 결제 비중이 클수록 매출과 원가가 함께 증가</td></tr>
+</table></div>
+<p class="small">원자재형 가격 지표가 없는 업종이라 거래액·트래픽·광고·결제 원가를 연관 지표로 둔다.</p>
+
+<div class="sec" id="s02"><span class="no">02</span>업체 비교<span class="ds">AI 쇼핑 수혜 경로별 업체와 투자 매력도</span></div>
+<div class="subc">수혜 경로</div>
+<h2>■ 수혜 경로 3가지</h2>
+<div class="box"><table class="nv">
+<tr><th>경로</th><th>국내</th><th>해외</th><th>돈이 되는 방식</th></tr>
+<tr><td>① 에이전트 접점</td><td>NAVER(Bird·쇼핑), 카카오(카카오톡·카카오페이)</td><td>OpenAI, 구글, 메타</td><td>중개 수수료·자사 쇼핑 유도</td></tr>
+<tr><td>② 결제·거래 인프라</td><td>NHN KCP·KG이니시스(PG), 쿠콘(금융·결제 API)</td><td>Stripe, Adyen</td><td>결제액 × 수수료율</td></tr>
+<tr><td>③ 상점·상품 데이터, 자사몰 인프라</td><td>카페24, 가비아(호스팅·클라우드)</td><td>Shopify</td><td>거래액 연동 결제·부가서비스</td></tr>
+</table></div>
+
+<div class="subc">진입장벽</div>
+<h2>■ 진입장벽</h2>
+<p>자사몰 플랫폼: 쇼핑몰 디자인·상품·회원 데이터 이전 비용, 앱·대행사 생태계, PG 제휴. PG: 가맹점 망과 전자금융업 등록. 에이전트 접점: 이용자 수 자체. 셋 중 <b>장벽이 가장 높은 것은 이용자 접점(①)</b>이고, 자사몰 플랫폼(③)은 표준 프로토콜(MCP)로 에이전트 연결 기능을 누구나 붙일 수 있어 기능 우위가 오래가기 어렵다.</p>
+
+<div class="subc">비교</div>
+<h2>■ 투자 매력도 비교</h2>
+<div class="box"><table class="nv">
+<tr><th>회사</th><th>시가총액</th><th>PER<br><span class="sm">(TTM / 선행)</span></th><th>영업이익률</th><th>1개월 주가</th><th>특징</th></tr>
+<tr><td>NAVER</td><td class="r">25.2조</td><td class="r">14.6 / 13.8</td><td class="r">26E 14.6%</td><td class="r">-0.3%</td><td>Bird + 스마트스토어. 카페24 지분 13.74% 보유</td></tr>
+<tr><td>NHN KCP</td><td class="r">5,988억</td><td class="r">11.6 / 11.1</td><td class="r">26E 3.9%</td><td class="r up">+32.9%</td><td>PG, 저마진·거래액 연동</td></tr>
+<tr><td>KG이니시스</td><td class="r">2,838억</td><td class="r">6.3 / -</td><td class="r">26E 6.7%</td><td class="r up">+19.9%</td><td>PG</td></tr>
+<tr><td>쿠콘</td><td class="r">3,209억</td><td class="r">15.7 / -</td><td class="r">26E 27.5%</td><td class="r up">+65.0%</td><td>금융·결제 데이터 API</td></tr>
+<tr><td>가비아</td><td class="r">6,569억</td><td class="r">34.2 / -</td><td class="r">25 12.1%</td><td class="r">+1.6%</td><td>호스팅·클라우드</td></tr>
+<tr><td><b>카페24</b></td><td class="r"><b>5,646억</b></td><td class="r"><b>17.2 / 20.1</b><br><span class="sm">(26E 자체)</span></td><td class="r">TTM 10.2%</td><td class="r up"><b>+87.2%</b></td><td>자사몰 구축·결제·광고 대행</td></tr>
+<tr><td>Shopify</td><td class="r">-</td><td class="r">109 / 79</td><td class="r">-</td><td class="r">-</td><td>글로벌 자사몰 1위, 에이전틱 체크아웃</td></tr>
+</table></div>
+<p class="small">자료: 국내는 종목검색 데이터(2026.12.24, 컨센서스 FnGuide), Shopify는 TipRanks·Defense World(2026.12). 카페24 선행 PER은 26E 순이익 275억(자체) 기준.</p>
+<p>비교군 중 1개월 상승률이 가장 크다(+87.2%). 반면 이익은 2분기(-27%)·3분기(-42%) 연속 감소했고, 영업이익률(TTM 10.2%)은 쿠콘의 절반 이하, PER은 NAVER보다 높다. 에이전트 접점(①)을 가진 NAVER가 최대 단일 주주라는 점은 협력 요인이면서 동시에 거래 경로를 NAVER 쇼핑이 가져갈 수 있는 경쟁 요인이다. <b>그중 카페24는 주가가 이익보다 앞서 있어 현재 가격의 매력이 떨어진다.</b></p>
+
+<div class="sec" id="s03"><span class="no">03</span>기업개요<span class="ds">시세·주주·사업</span></div>
+<div class="subc">시세·주주</div>
+<h2>■ 시세 및 주주현황 <span class="hsm">[기준: 2026.12.24]</span></h2>
+<div class="box"><table class="nv">
+<tr><th>주가 / 전일대비</th><td>23,350원 / <span class="up">+4.7%</span></td><th>52주 최고 / 최저</th><td>40,600원 / 11,500원<br><span class="sm">(종가 최고 40,100원)</span></td></tr>
+<tr><th>시가총액</th><td><b>5,646억원</b></td><th>거래량 / 거래대금</th><td>274,332주 / 64억원</td></tr>
+<tr><th>발행주식수 / 유동비율</th><td>24,179,872주 / 76.6%</td><th>외국인지분율</th><td>19.38%</td></tr>
+<tr><th>수익률 (1M / 3M / 6M / 1Y)</th><td colspan="3"><span class="up">+87.2%</span> / <span class="up">+29.5%</span> / <span class="up">+37.0%</span> / <span class="dn">-22.7%</span></td></tr>
+<tr><th>PER (TTM / 선행)</th><td>17.18배</td><th>PBR / 배당수익률</th><td>2.08배 / 무배당</td></tr>
+<tr><th>베타 (6개월, 코스닥)</th><td colspan="3">0.98</td></tr>
+</table></div>
+<div class="box"><table class="nv">
+<tr><th>주요주주</th><th>관계</th><th>보유주식수</th><th>지분율</th><th>기준일</th></tr>
+<tr><td>우창균</td><td>본인</td><td class="r">2,037,656</td><td class="r">8.43%</td><td class="c">2026-09-30</td></tr>
+<tr><td>이재석</td><td>발행회사 등기임원</td><td class="r">1,466,484</td><td class="r">6.07%</td><td class="c">2026-09-30</td></tr>
+<tr><td>이창훈</td><td>발행회사 등기임원</td><td class="r">1,299,518</td><td class="r">5.37%</td><td class="c">2026-09-30</td></tr>
+<tr><td>정화정</td><td>친인척</td><td class="r">400,000</td><td class="r">1.65%</td><td class="c">2026-09-30</td></tr>
+<tr><td>우광균</td><td>친인척</td><td class="r">384,080</td><td class="r">1.59%</td><td class="c">2026-09-30</td></tr>
+<tr><td>백서기</td><td>친인척</td><td class="r">50,000</td><td class="r">0.21%</td><td class="c">2026-09-30</td></tr>
+<tr><td>최용준</td><td>발행회사 등기임원</td><td class="r">5,890</td><td class="r">0.02%</td><td class="c">2026-09-30</td></tr>
+<tr><td>김대근</td><td>친인척</td><td class="r">3,200</td><td class="r">0.01%</td><td class="c">2026-09-30</td></tr>
+<tr class="tot"><td colspan="3">최대주주 등 합계</td><td class="r"><b>23.36%</b></td><td></td></tr>
+</table></div>
+<p class="small">자료: KRX·우리 시세 데이터, DART 정기보고서. 유동비율 = 100 - 최대주주 등 지분. 52주 최고·최저는 장중 기준. 베타는 코스닥 지수 대비 일간 수익률 기준.</p>
+
+<div class="box"><table class="nv">
+<tr><th>5% 이상 주주</th><th>보유주식수</th><th>지분율</th><th>비고</th></tr>
+<tr><td>네이버</td><td class="r">3,321,169</td><td class="r"><b>13.74%</b></td><td>2021.11 전략적 파트너십</td></tr>
+<tr><td>우창균 (최대주주)</td><td class="r">2,037,656</td><td class="r">8.43%</td><td>특수관계인 포함 23.36%</td></tr>
+<tr><td>Google International LLC</td><td class="r">1,755,856</td><td class="r">7.26%</td><td>2024.01 제3자배정 유상증자(주당 14,770원)</td></tr>
+<tr><td>이재석 (대표)</td><td class="r">1,466,484</td><td class="r">6.07%</td><td>최대주주 특수관계인</td></tr>
+<tr><td>이창훈</td><td class="r">1,299,518</td><td class="r">5.37%</td><td>최대주주 특수관계인</td></tr>
+</table></div>
+<p class="small">자료: DART 분기보고서(2026.09), 기준일 2026-09-30</p>
+
+<h2>■ 내부자 매매·오버행</h2>
+<p>최대주주 등 지분은 23.36%로 1년간 변화가 거의 없다(6월 소량 장내매도, 11/17 CFO 200주 장내매수). <b>오버행 후보는 Google 7.26%</b>다. 취득가 14,770원 대비 현재가는 +58%이고 취득 후 약 3년이 지났다. 네이버 13.74%는 전략적 지분이라 매도 가능성은 낮지만, 지분 변동 시 수급 충격이 크다.</p>
+
+<h2>■ 자금 조달·주주환원·순현금</h2>
+<div class="box"><table class="nv">
+<tr><th>항목</th><th>내용</th></tr>
+<tr><td>전환사채·신주인수권</td><td>없음</td></tr>
+<tr><td>유상증자</td><td>2024.01 Google 대상 1,755,856주 × 14,770원 = 259억</td></tr>
+<tr><td>자사주</td><td>2026.04 74,885주 소각 · 2026.05~11 신탁 50억으로 257,875주(1.1%) 취득 → 소각 예정 · 기존 190,000주</td></tr>
+<tr><td>현금성 자산</td><td>현금 428억 + 금융기관예치금 1,373억 = <b>1,801억</b> (차입금 5억, 광고매체사 예수금 213억)</td></tr>
+<tr><td>투자주식</td><td>네이버 310,327주(0.20%), 12/24 종가 15.85만 원 기준 약 <b>492억</b></td></tr>
+<tr><td>배당·신용등급</td><td>무배당 · NICE 기업신용 A-(2026.07, BBB+에서 상향)</td></tr>
+</table></div>
+<p class="small">자료: DART 분기보고서(2026.09), 주식소각결정(2026.03.23), 자기주식 신탁 해지(2026.11.10)</p>
+<p>현금성 자산과 네이버 주식을 합하면 약 2,290억으로 시가총액의 41%다. 이 현금의 이자수익(3분기 누적 39억)은 이미 순이익에 들어가 있다.</p>
+
+<div class="subc">펀더멘털</div>
+<h2>■ 펀더멘털</h2>
+<div class="box"><table class="nv">
+<tr><th>(억 원, 원, 배, %)</th><th>2023</th><th>2024</th><th>2025</th><th>2026E<br><span class="sm">(자체)</span></th></tr>
+<tr><td>매출액</td><td class="r">2,711</td><td class="r">3,025</td><td class="r">3,148</td><td class="r">3,280</td></tr>
+<tr><td>영업이익</td><td class="r">15</td><td class="r">319</td><td class="r">402</td><td class="r">300</td></tr>
+<tr><td>당기순이익</td><td class="r">20</td><td class="r">235</td><td class="r">391</td><td class="r">275</td></tr>
+<tr><td>영업이익률</td><td class="r">0.6%</td><td class="r">10.6%</td><td class="r">12.8%</td><td class="r">9.1%</td></tr>
+<tr><td>ROE</td><td class="r">6.1%</td><td class="r">13.4%</td><td class="r">16.2%</td><td class="r">10.2%</td></tr>
+<tr><td>부채비율</td><td class="r">84.3%</td><td class="r">58.8%</td><td class="r">56.3%</td><td class="r">-</td></tr>
+<tr><td>EPS</td><td class="r">429</td><td class="r">1,066</td><td class="r">1,611</td><td class="r">1,159</td></tr>
+<tr><td>BPS</td><td class="r">7,552</td><td class="r">8,916</td><td class="r">10,998</td><td class="r">11,700</td></tr>
+<tr><td>PER</td><td class="r">65.3</td><td class="r">31.8</td><td class="r">18.7</td><td class="r">20.1</td></tr>
+<tr><td>PBR</td><td class="r">3.71</td><td class="r">3.80</td><td class="r">2.74</td><td class="r">2.00</td></tr>
+<tr><td>주당배당금</td><td class="r">-</td><td class="r">-</td><td class="r">-</td><td class="r">-</td></tr>
+</table></div>
+<p class="small">자료: DART 연결, 2026E는 자체 추정(3분기 누적 + 4분기 매출 900억·영업이익 97억 가정, 컨센서스는 8/21 이후 갱신 없음). PER·PBR은 현재가 23,350원, 유통주식 2,373만 주 기준.</p>
+
+
+<div class="subc">사업·제품</div>
+<h2>■ 사업 개요 - 판매자 대상 이커머스 플랫폼</h2>
+<p>소비자가 아니라 <b>판매자</b>가 고객이다. 독립 쇼핑몰(자사몰) 구축 솔루션을 무료로 주고, 결제·광고·물류·호스팅 등 부가서비스로 돈을 번다. 이용 판매자는 1인 창업자부터 중대형 브랜드까지 약 200만 곳이다.</p>
+<div class="box"><table class="nv">
+<tr><th>사업</th><th>내용</th><th>2025 매출</th><th>비중</th></tr>
+<tr><td>결제솔루션</td><td>쇼핑몰 결제(PG 제휴 수수료 + 자체 결제)</td><td class="r">1,207억</td><td class="r">38%</td></tr>
+<tr><td>공급망서비스</td><td>풀필먼트·상품공급·운영대행</td><td class="r">789억</td><td class="r">25%</td></tr>
+<tr><td>마케팅솔루션</td><td>광고 대행·컨설팅 (네이버·카카오·구글·메타 등)</td><td class="r">456억</td><td class="r">14%</td></tr>
+<tr><td>EC솔루션</td><td>SMS·도메인·마켓플러스·앱스토어</td><td class="r">353억</td><td class="r">11%</td></tr>
+<tr><td>인프라</td><td>웹·서버 호스팅, 코로케이션</td><td class="r">343억</td><td class="r">11%</td></tr>
+<tr class="tot"><td colspan="2">합계</td><td class="r">3,148억</td><td class="r">100%</td></tr>
+</table></div>
+<p class="small">자료: 미래에셋증권 「카페24 - 기다림의 시기」(2026.05.21) p.42 표19, DART 사업보고서</p>
+<p>연결 자회사는 의류 제조(제이씨어패럴)와 운송(패스트박스)이다. 3분기 누적 매출 2,377억 중 인터넷비즈니스솔루션 77%, 운송 11.5%, 의류 11.4%. <b>해외 매출은 3분기 누적 2.2억(0.1%)</b>으로, 글로벌 사업은 아직 매출에 나타나지 않는다.</p>
+
+<div class="sec" id="s04"><span class="no">04</span>기업분석<span class="ds">재무·비용·거래액·AI·전망</span></div>
+<div class="subc">재무</div>
+<h2>■ 재무 - 매출·연환산·현금흐름</h2>
+<div class="fig"><img src="img/cafe24_ch_annual.png" alt="카페24 연간 매출·영업이익과 컨센서스" loading="lazy"></div>
+<div class="fig"><img src="img/cafe24_ch_trend.png" alt="카페24 분기 매출·영업이익과 연환산 추이" loading="lazy"></div>
+<h3>이익률</h3>
+<div class="fig"><img src="img/cafe24_ch_margin.png" alt="카페24 분기 매출총이익률·영업이익률, 연환산 영업이익률" loading="lazy"></div>
+<h3>현금흐름</h3>
+<div class="fig"><img src="img/cafe24_ch_cashflow.png" alt="카페24 OCF·CAPEX·FCF" loading="lazy"></div>
+<div class="box"><table class="nv">
+<tr><th>(억 원)</th><th>2023</th><th>2024</th><th>2025</th><th>연환산</th></tr>
+<tr><td>영업현금흐름(OCF)</td><td class="r">360</td><td class="r">712</td><td class="r">826</td><td class="r">547</td></tr>
+<tr><td>설비투자(CAPEX)</td><td class="r">83</td><td class="r">53</td><td class="r">133</td><td class="r">146</td></tr>
+<tr><td>잉여현금흐름(FCF)</td><td class="r">277</td><td class="r">659</td><td class="r">693</td><td class="r">401</td></tr>
+</table></div>
+
+<p>연환산 매출 3,250억으로 최대지만, 연환산 영업이익은 333억으로 2025년(402억) 대비 -17%다. 분기 영업이익률은 4Q25 14.9% → 1Q26 8.3% → 2Q 9.9% → <span class="m">3Q 7.5%</span>. 연환산 FCF는 401억으로 2025년(693억)보다 줄었다.</p>
+
+<div class="subc">비용</div>
+<h2>■ 3분기 비용 - 지급수수료 +21%, 매출은 +2.6%</h2>
+<div class="box"><table class="nv">
+<tr><th>(억 원)</th><th>3Q25</th><th>3Q26</th><th>증감</th></tr>
+<tr><td>매출</td><td class="r">767.7</td><td class="r">787.5</td><td class="r">+2.6%</td></tr>
+<tr><td>영업비용</td><td class="r">667.3</td><td class="r">728.9</td><td class="r up">+9.2%</td></tr>
+<tr><td>　지급수수료</td><td class="r">167.6</td><td class="r">202.4</td><td class="r up"><b>+20.7%</b></td></tr>
+<tr><td>　급여</td><td class="r">229.2</td><td class="r">242.7</td><td class="r">+5.8%</td></tr>
+<tr><td>　상품매출원가</td><td class="r">39.5</td><td class="r">52.6</td><td class="r up">+33.3%</td></tr>
+<tr><td>　광고선전비</td><td class="r">12.8</td><td class="r">19.3</td><td class="r up">+50.6%</td></tr>
+<tr><td>　감가상각비</td><td class="r">58.0</td><td class="r">53.3</td><td class="r dn">-8.1%</td></tr>
+<tr><td>영업이익</td><td class="r">100.4</td><td class="r">58.7</td><td class="r dn"><b>-41.6%</b></td></tr>
+<tr><td>지급수수료 / 매출</td><td class="r">21.8%</td><td class="r">25.7%</td><td class="r">+3.9%p</td></tr>
+</table></div>
+<p class="small">자료: DART 분기보고서(2026.09) 주석 22 영업비용</p>
+<p>영업이익 감소분 41.7억 중 지급수수료 증가(34.8억)가 83%다. 자체 결제 매출이 늘면 결제 원가(PG·카드 수수료)가 지급수수료로 같이 늘어 <b>결제 성장이 이익률을 낮추는 구조</b>다(미래에셋, 1분기 지급수수료 +20% 동일 설명). 2분기에는 광고선전비가 38억(+70%, 회계 변경 전)으로 늘었다. 인원은 줄었는데(아래 직원 수) 급여는 +5.8%다.</p>
+
+<div class="subc">거래액</div>
+<h2>■ 거래액(GMV) - 연 9~10% 성장, 시장보다 빠름</h2>
+<div class="box"><table class="nv">
+<tr><th>(조 원)</th><th>2021</th><th>2022</th><th>2023</th><th>2024</th><th>2025</th></tr>
+<tr><td>플랫폼 거래액</td><td class="r">9.3</td><td class="r">10.7</td><td class="r">11.3</td><td class="r">12.5</td><td class="r"><b>13.6</b></td></tr>
+<tr><td>증가율</td><td class="r">21.6%</td><td class="r">14.5%</td><td class="r">6.2%</td><td class="r">10.1%</td><td class="r">9.0%</td></tr>
+<tr><td>국내 온라인 쇼핑 증가율</td><td class="r">21.8%</td><td class="r">12.2%</td><td class="r">12.0%</td><td class="r">8.3%</td><td class="r">4.8%</td></tr>
+</table></div>
+<p class="small">자료: DART 분기보고서(2026.09) 사업의 내용, 국가데이터처</p>
+<p>2025년 거래액 13.6조로 시장(+4.8%)보다 4.2%p 빨리 자랐다. 1Q26 거래액 +11.2%(시장 +9.2%), 2Q26은 분기 최대다. 매출/거래액(수익화율)은 2025년 2.3%다. 거래액이 10% 늘어도 매출은 3분기 +2.6%에 그쳤는데, 공급망·마케팅 매출이 줄었기 때문이다(아래 표, 1Q26 마케팅 -12%).</p>
+<div class="fig"><img src="img/mirae_20260521_cafe24_p42_quarterly.png" alt="미래에셋증권 「카페24 - 기다림의 시기」(2026.05.21) p.42 표19 분기 및 연간 실적 전망" loading="lazy"></div>
+<p class="small">출처: 미래에셋증권 「카페24 - 기다림의 시기」(2026.05.21) p.42 표19 분기 및 연간 실적 전망</p>
+
+<p>5월 전망 대비 실제: 2Q 영업이익 106억 → 82억(-23%), 3Q 104억 → 59억(-43%). 이 리포트의 2026F 영업이익 405억은 3분기 누적 203억 기준으로 달성이 어렵다.</p>
+
+<div class="subc">인력</div>
+<h2>■ 직원 수</h2>
+<div class="fig"><img src="img/cafe24_ch_employees.png" alt="카페24 직원 수와 1인당 매출" loading="lazy"></div>
+<p>직원은 2023년 1,114명 → 2026.6 980명(-12%), 1인당 매출은 2.4억 → 3.3억으로 올랐다. 인원 감축 효과는 2024~2025년 이익 회복에 반영됐고, 2026년에는 1인당 급여 상승이 이를 상쇄하고 있다.</p>
+
+<div class="subc">AI</div>
+<h2>■ AI 관련 사업 - 숫자로 나온 것과 아직 안 나온 것</h2>
+<div class="box"><table class="nv">
+<tr><th>시기</th><th>내용</th><th>숫자 (회사 발표)</th></tr>
+<tr><td class="c">2026.04</td><td>검색 최적화(SEO)·AI 상품 상세페이지 제작 연계</td><td>이용 상점 주문 건수 +104.8%</td></tr>
+<tr><td class="c">2026.05</td><td>AI 웹사이트 빌더 출시</td><td>-</td></tr>
+<tr><td class="c">2026.07</td><td>2분기 생성형 AI 경유 방문 분석</td><td>방문 +72% YoY, 구매 전환율 0.50% → 0.85%, 주문 +195%</td></tr>
+<tr><td class="c">2026.08</td><td>AI 유입 도메인 분석(ChatGPT·Gemini별 유입·매출)</td><td>-</td></tr>
+<tr><td class="c">2026.10</td><td><b>웹MCP 전 쇼핑몰 기본 적용</b> - AI 에이전트가 상품 검색·장바구니·주문서 이동·주문 조회 등 11개 기능 직접 실행 (국내 첫 적용)</td><td>발표일 주가 +7.6%</td></tr>
+<tr><td class="c">2026.10</td><td>AI 리포트(데이터 기반 운영 인사이트)</td><td>-</td></tr>
+<tr><td class="c">2026.12</td><td>연간 AI 경유 지표</td><td>AI 경유 방문 3.3배, 주문 2.95배 (1년)</td></tr>
+</table></div>
+<p class="small">자료: 헤럴드경제(2026.04.02), MTN(2026.07.28), 디지털데일리(2026.08.18), 남도일보(2026.10), 바이라인네트워크(2026.10.27), 인베스팅닷컴/더구루(2026.12.21)</p>
+<p>웹MCP 기본 적용은 에이전트가 자사몰에서 직접 주문까지 할 수 있게 한 조치로, 01장의 "거래 인프라는 유효" 논리에 맞는 대응이다. AI 경유 주문 증가율(2.95배)도 높다.</p>
+<p>다만 <b>AI 경유 주문이 전체 거래액에서 차지하는 비중은 공개되지 않았다.</b> 전환율 0.85%를 감안하면 아직 작은 비중일 가능성이 높고(자체 추정), Shopify도 AI 주문 비중은 극히 일부다. 에이전트 채널에 별도 수수료가 없으므로 AI 효과는 거래액 → 결제 매출로만 나타나며, 결제 매출은 위에서 본 대로 저마진이다. 반대로 광고 대행(마케팅솔루션)은 에이전트 확산 시 감소 압력을 받는다.</p>
+
+<div class="subc">고객</div>
+<h2>■ 고객 - 판매자 약 200만 곳</h2>
+<p>연 거래액 10억 원 이상 자사몰이 1년 새 10.6% 늘었고, 그중 4곳 중 1곳은 창업 3년 이내다(12/23 발표). 식품·뷰티 카테고리 거래액이 2년간 각각 +44%, +38%로 성장을 이끌고 있다. 결제는 토스페이먼츠·KG이니시스와 수수료 약정, 광고는 네이버·카카오 등 매체사와 제휴한다. 앱스토어(카페24 스토어) 거래액은 2025년 679억(+66%)이다.</p>
+<p class="small">자료: 전자신문·MTN(2026.12.23), MTN(2026.07.21), 바이라인네트워크(2026.03.09), DART 분기보고서 주요계약</p>
+
+<div class="subc">전망</div>
+<h2>■ 전망 - 4분기 성수기와 2027년</h2>
+<p>4분기는 계절적 성수기다(4Q25 매출 873억, 영업이익 130억). 2026E는 4분기 영업이익 97억(전년 대비 -25% 가정)으로 연간 <b>300억</b>(-25%), 순이익 275억이다(자체 추정). 2027E는 매출 3,440억(+5%), 영업이익률 10% → 영업이익 340억, 순이익 300억으로 둔다.</p>
+<p>신규 사업: 성과형 크리에이터 제휴 '슈퍼링크'(12/4), 크리에이터 커머스 수익화(12/18), 결제·통관·배송을 묶은 '글로벌 올인원'(12/17). 모두 출시 단계라 2027년 이익 추정에는 넣지 않았다.</p>
+
+<div class="subc">해자</div>
+<h2>■ 해자 점검</h2>
+<div class="box"><table class="nv">
+<tr><th>항목</th><th>판정</th><th>근거</th></tr>
+<tr><td>전환비용</td><td class="c">있음</td><td>쇼핑몰 디자인·상품·회원 데이터 이전 부담. 다만 판매자는 스마트스토어·오픈마켓을 병행할 수 있다</td></tr>
+<tr><td>기술·특허</td><td class="c">약함</td><td>웹MCP는 국내 첫 적용이지만 표준 프로토콜이라 경쟁사도 붙일 수 있다. 연구개발비 매출 대비 6.8%</td></tr>
+<tr><td>규모의 경제</td><td class="c">있음(국내)</td><td>거래액 13.6조·판매자 약 200만 곳. 국내 자사몰 빌더 중 최대 규모(공식 점유율 통계 없음)</td></tr>
+<tr><td>네트워크 효과</td><td class="c">약함</td><td>앱스토어 거래액 679억(+66%), 대행사·개발사 생태계. 소비자 쪽 네트워크는 없다</td></tr>
+<tr><td>인허가·인증</td><td class="c">없음</td><td>호스팅·솔루션은 인허가 장벽이 없다</td></tr>
+<tr><td>고객 고착</td><td class="c">있음</td><td>연 거래액 10억 이상 자사몰 +10.6%, 거래액 증가율이 시장보다 4%p 높음</td></tr>
+<tr><td>브랜드</td><td class="c">약함</td><td>소비자 브랜드가 아니라 판매자 인지도</td></tr>
+</table></div>
+<p>이익률이 높게 유지된 기간이 짧다. 영업이익률은 2023년 0.6% → 2024년 10.6% → 2025년 12.8% → TTM 10.2%로, 두 자릿수 이익률은 2년뿐이고 다시 낮아지는 중이다. <b>판정: 해자 좁음.</b> 결론의 멀티플에서 할증을 주지 않는 근거로 쓴다.</p>
+
+<div class="subc">공시·뉴스</div>
+<h2>■ 관련 기사·공시</h2>
+<p class="d">· 2026.12.23 <a href="https://www.etnews.com/20261223000501">연 거래액 10억 넘는 자사몰 10.6% 늘었다</a> (전자신문)</p>
+<p class="d">· 2026.12.17 결제·통관·배송 한 번에, '글로벌 올인원' (머니투데이)</p>
+<p class="d">· 2026.12.08 <a href="https://news.jkn.co.kr/post/1151784">특별한 공시 없이 상한가 22,100원 마감</a> (재경일보)</p>
+<p class="d">· 2026.12.04 <a href="https://news.mtn.co.kr/article/2026120416461613272">MCN 크리에이터 협업 확대, 성과형 제휴 '슈퍼링크' 출시</a> (MTN)</p>
+<p class="d">· 2026.11.05 3분기 잠정실적: 매출 788억(+2.6%), 영업이익 59억(-41.6%) · 자사주 257,875주 취득 완료, 소각 예정 (DART)</p>
+<p class="d">· 2026.10 <a href="https://www.namdonews.com/news/articleView.html?idxno=926908">국내 첫 '웹MCP' 적용, AI 에이전트가 장바구니까지</a> (남도일보)</p>
+<p class="d">· 2026.08.06 <a href="https://www.ddaily.co.kr/page/view/2026080616403560109">2분기 거래액 역대 최대, 공격적 투자에 영업익 27% 감소</a> (디지털데일리)</p>
+<p class="d">· 2026.07.28 <a href="https://news.mtn.co.kr/news-detail/2026072817083821022">생성형 AI가 새 쇼핑 채널로, AI 유입 72% 급증</a> (MTN)</p>
+
+<div class="sec" id="s05"><span class="no">05</span>투자 아이디어·리스크</div>
+<div class="subc">투자 아이디어</div>
+<h2>■ 투자 아이디어</h2>
+<p class="d">1. <b>AI 에이전트 주문 경로 선점.</b> 웹MCP 기본 적용, AI 경유 주문 1년 2.95배. 거래액 증가율이 시장(4.8%)을 계속 넘으면 결제 매출이 늘어난다.</p>
+<p class="d">2. <b>현금·투자주식이 시가총액의 41%.</b> 현금성 자산 1,801억 + 네이버 주식 약 492억. 자사주 매입·소각이 이어지고 있다(2026년 74,885주 소각, 257,875주 소각 예정).</p>
+<p class="d">3. <b>비용 정상화 시 이익 레버리지.</b> 광고선전비·지급수수료 증가가 진정되고 영업이익률이 4Q25 수준(14.9%)으로 돌아가면 2027년 영업이익 500억 가능(낙관 시나리오).</p>
+<p class="d">4. <b>크리에이터 커머스·글로벌.</b> 해외 매출은 0.1%로 아직 옵션이다. 글로벌 올인원·유튜브·크리에이터 상품이 매출로 확인되면 추가 상승 요인.</p>
+<div class="subc">리스크</div>
+<h2>■ 리스크</h2>
+<p class="d">1. <b>이익 감소 지속.</b> 2분기 -27%, 3분기 -42%. 점검: 4분기 영업이익이 전년(130억)의 75%(97억)를 넘는지.</p>
+<p class="d">2. <b>결제 성장의 저마진화.</b> 지급수수료 +20.7% > 매출 +2.6%. 점검: 지급수수료/매출 비율(3Q 25.7%)이 더 오르는지.</p>
+<p class="d">3. <b>에이전트 접점의 플랫폼 내재화.</b> NAVER Bird 등 접점을 가진 쪽이 자사 쇼핑을 우선 노출하면 자사몰 유입은 제한되고, 광고 대행 매출은 줄어든다. 점검: 마케팅솔루션 매출 증감(1Q26 -12%).</p>
+<p class="d">4. <b>테마 과열.</b> 1개월 +87%, 12/10 거래량 378만 주(11월 평균의 약 30배), 12/16 장중 -18%. 점검: 50일선(17,300원)과의 거리 -26%가 좁혀지는 과정에서 지지되는지.</p>
+<p class="d">5. <b>오버행.</b> Google 7.26%(취득가 14,770원, +58%), 네이버 13.74%. 점검: 대량보유 변동 공시.</p>
+
+<div class="sec" id="s06"><span class="no">06</span>결론<span class="ds">목표가·밸류에이션·수급</span></div>
+<p><b>판정: 관망.</b> AI 에이전트 쇼핑 대응(웹MCP)은 맞는 방향이지만 매출 기여가 확인되지 않았고, 이익은 2개 분기 연속 감소했다. 주가는 1개월 +87%로 기대를 먼저 반영했다.</p>
+<div class="subc">목표가</div>
+<h2>■ 목표가 2.23만 원 (12개월, -4.5%)</h2>
+<p><b>27E 순이익 300억 × PER 16배 = 4,800억 + 네이버 주식 492억 = 5,292억 ÷ 2,373만 주 = 22,300원.</b></p>
+<div class="box"><table class="nv">
+<tr><th>근거</th><th>수치</th><th>판단</th></tr>
+<tr><td>성장률</td><td>27E 순이익 300억, 26E 275억 대비 +9%, 2025년 391억 대비 -23%</td><td>한 자릿수 회복. 할증 근거 없음</td></tr>
+<tr><td>경쟁사·업종 멀티플</td><td>NAVER 13.8배, NHN KCP 11.1배, 쿠콘 15.7배, 가비아 34.2배 (국내 4사 중간값 약 14.8배), Shopify 79배</td><td>국내 중간값 수준 16배. Shopify 배수는 성장률이 달라 적용하지 않음</td></tr>
+<tr><td>과거 멀티플</td><td>2025년 말 PER 18.7배, 상장 후 PER 최저 9.2배·평균 45.7배(적자 연도 왜곡)</td><td>이익 정상 연도 기준 16~19배 구간</td></tr>
+<tr><td>할인·가산 요인</td><td>해자 좁음, 오버행 7.26% / 네이버 주식 492억</td><td>멀티플 할증 없음. 현금 이자는 순이익에 포함, 네이버 주식만 별도 가산</td></tr>
+</table></div>
+<div class="box"><table>
+<tr><th>시나리오</th><th>이익 가정</th><th>배수</th><th>가치</th><th>주가</th><th>지금 대비</th></tr>
+<tr><td>비관 - 이익률 8%, AI 효과 미미</td><td>27E 영업이익 270억, 순이익 245억</td><td class="c">PER 12배</td><td class="c">3,430억</td><td class="c">1.45만</td><td class="c">-38%</td></tr>
+<tr><td><b>기본</b></td><td>27E 영업이익 340억, 순이익 300억</td><td class="c"><b>PER 16배</b></td><td class="c">5,292억</td><td class="c"><b>2.23만</b></td><td class="c"><b>-4.5%</b></td></tr>
+<tr><td>낙관 - AI 경유 거래 확대, 이익률 14%</td><td>27E 영업이익 500억, 순이익 430억 (미래에셋 5월 27F 431억)</td><td class="c">PER 20배</td><td class="c">9,090억</td><td class="c">3.83만</td><td class="c">+64%</td></tr>
+</table></div>
+<p class="small">가치 = 순이익 × 배수 + 네이버 주식 492억. 주식 수 = 발행 24,178,169주 - 자기주식 447,875주 = 2,373만 주. 비관·낙관 각 25%, 기본 50% 확률 가정 시 기대 주가 약 2.4만 원으로 현재가(2.34만)와 비슷하다(자체 추정).</p>
+<div class="subc">증권사</div>
+<h2>■ 증권사 시각</h2>
+<div class="box"><table>
+<tr><th>날짜</th><th>증권사</th><th>목표가</th><th>한 줄</th></tr>
+<tr><td class="c">05/21</td><td>미래에셋</td><td class="c">32,000<br><span class="sm">(매수)</span></td><td>기다림의 시기. 27F 순이익 431억 × 18배. 이후 2Q·3Q 영업이익이 전망 대비 -23%, -43%</td></tr>
+</table></div>
+<p>5월 이후 신규 기업 리포트가 없다(네이버 리서치 기준). 3분기 실적과 12월 급등을 반영한 증권사 추정치는 아직 없다.</p>
+<div class="subc">주가·수급</div>
+<h2>■ 주가·수급</h2>
+<div class="fig"><img src="img/cafe24_ch_price.png" alt="카페24 1년 주가와 50일선·150일선" loading="lazy"></div>
+<p>2/3 종가 고점 40,100원 → 11/23 12,000원(-70%) → 12/15 25,500원(2.1배). 상승은 Shopify ChatGPT 체크아웃 기본 적용(11/23)과 국내 에이전트 연속 출시(12/10~16) 시기와 겹치며, 회사 공시는 없었다. 12/2 +21.8%(거래량 94만 주), 12/8 상한가(286만 주, 578억), 12/10 거래량 378만 주, 12/16 장중 -18%. 이후 2.1만~2.4만 원 구간이다.</p>
+<div class="box"><table>
+<tr><th>기준</th><th>가격</th><th>지금 대비</th></tr>
+<tr><td>10일선</td><td class="c">22,905</td><td class="c">+1.9%</td></tr>
+<tr><td>20일선</td><td class="c">20,363</td><td class="c">+14.7%</td></tr>
+<tr><td><b>50일선</b></td><td class="c"><b>17,304</b></td><td class="c"><b>+34.9%</b></td></tr>
+<tr><td>150일선</td><td class="c">17,676</td><td class="c">+32.1%</td></tr>
+<tr><td>200일선</td><td class="c">19,935</td><td class="c">+17.1%</td></tr>
+<tr><td>12/15 단기 고점</td><td class="c">25,500</td><td class="c">-8.4%</td></tr>
+</table></div>
+<div class="box"><table class="nv">
+<tr><th>순매수 (12/11~12/24)</th><th>최근 10일</th><th>최근 5일</th></tr>
+<tr><td>외국인</td><td class="r"><span class="dn">-17억</span></td><td class="r"><span class="dn">-14억</span></td></tr>
+<tr><td>기관 합계</td><td class="r"><span class="up">+148억</span></td><td class="r"><span class="up">+25억</span></td></tr>
+<tr><td>　투신</td><td class="r"><span class="up">+17억</span></td><td class="r"><span class="up">+11억</span></td></tr>
+<tr><td>　연기금</td><td class="r"><span class="up">+95억</span></td><td class="r"><span class="up">+18억</span></td></tr>
+<tr><td>　사모</td><td class="r"><span class="up">+26억</span></td><td class="r"><span class="dn">-6억</span></td></tr>
+<tr><td>　금융투자</td><td class="r"><span class="up">+4억</span></td><td class="r"><span class="up">+1억</span></td></tr>
+<tr><td>개인</td><td class="r"><span class="dn">-129억</span></td><td class="r"><span class="dn">-11억</span></td></tr>
+<tr><td>공매도 비중 (12/24)</td><td class="r">3.7%</td><td class="r">10일 최고 4.7% (12/17)</td></tr>
+<tr><td>대차잔고 (12/23)</td><td class="r">133.3만 주 (5.5%)</td><td class="r">5일 전 대비 +2.7%</td></tr>
+<tr><td>신용잔고율 (12/21)</td><td class="r">1.35%</td><td class="r">-</td></tr>
+</table></div>
+<p class="small">자료: KRX 투자자별 매매(우리 수집), 공매도·대차·신용은 KRX/금융투자협회.</p>
+<p class="small">자료: KRX 투자자별 매매(우리 수집), 공매도·대차·신용은 KRX/금융투자협회.</p>
+<p>최근 10일 기관이 +148억(연기금 +95억) 순매수, 개인이 -129억 순매도했다. 대차잔고 133만 주(5.5%)로 공매도 대기 물량이 늘고 있다(5일 전 대비 +2.7%). 50일선과 34.9% 떨어져 있어 실적 확인 전 추가 진입의 손익비가 낮다. 확인할 것: 2월 4분기 실적(영업이익 97억 이상, 지급수수료율), AI 경유 거래액 비중 공개 여부.</p>
+
+<div class="end">리포트 근거: SK증권 「AI 에이전트: 플랫폼 위의 플랫폼, 이용자 접점 재편과 수익 모델 변화」(2026.12.17) · NH투자증권 「플랫폼산업 - Agent AI 시대로의 패러다임 변화」(2026.12.17) · 미래에셋증권 「카페24 - 기다림의 시기」(2026.05.21) · DART 분기보고서(2026.09)·주식소각결정·자기주식 신탁 해지 · 국가데이터처 온라인쇼핑동향조사.<br>작성 2026-12-25. 투자 판단의 책임은 투자자 본인에게 있다.</div>
+</div>
+</body>
+</html>
