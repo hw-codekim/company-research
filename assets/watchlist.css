@@ -104,3 +104,6 @@ tr.wl-inline > td { background: #FAFBFD; padding: 6px 4px 10px; }
 .wl-inline-head b { color: #14213D; font-size: 0.92rem; }
 .wl-inline-head .sec { color: #666; }
 .wl-inline-head .up { color: #B4342A; font-weight: 700; } .wl-inline-head .down { color: #2E5FA3; font-weight: 700; }
+
+/* 12/25 메뉴 6개: 좁은 화면에서 가로 스크롤 */
+@media (max-width: 640px) { .site-nav { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; max-width: 100%; gap: 14px !important; } .site-nav a { flex: 0 0 auto; } }
