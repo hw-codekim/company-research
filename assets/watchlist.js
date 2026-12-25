@@ -65,17 +65,21 @@ function wlRender() {
 function wlDraw(el, it) {
     const c = it.chart, chart = echarts.init(el);
     const k = c.d.map((_, i) => [c.o[i], c.c[i], c.l[i], c.h[i]]);
+    // 12/25: 골든크로스 돌파일·외국인유입 신호일 세로선
+    const marks = [[it.cross_date, "크로스"], [it.surge_date, "거래량"], [it.sig_date, "신호"]].filter(([d]) => d && c.d.includes(d))
+        .map(([d, n]) => ({ xAxis: d, label: { show: false }, lineStyle: { color: n === "거래량" ? "#C9A227" : "#7B4FB6", type: "dashed", width: 1 } }));
     const vol = c.v.map((v, i) => ({ value: v, itemStyle: { color: c.c[i] >= c.o[i] ? "#E8A39C" : "#9DB5D9" } }));
     chart.setOption({
         animation: false,
-        grid: [{ left: 48, right: 8, top: 8, height: "62%" }, { left: 48, right: 8, top: "76%", height: "16%" }],
+        grid: [{ left: 48, right: 8, top: 14, height: "60%" }, { left: 48, right: 8, top: "76%", height: "16%" }],
         tooltip: { trigger: "axis", axisPointer: { type: "cross" }, textStyle: { fontSize: 11 } },
         xAxis: [{ type: "category", data: c.d, axisLabel: { fontSize: 9 }, boundaryGap: true },
                 { type: "category", data: c.d, gridIndex: 1, axisLabel: { show: false }, axisTick: { show: false } }],
         yAxis: [{ scale: true, axisLabel: { fontSize: 9 }, splitLine: { lineStyle: { color: "#F0F3F8" } } },
                 { gridIndex: 1, axisLabel: { show: false }, splitLine: { show: false } }],
         series: [
-            { type: "candlestick", data: k, itemStyle: { color: "#D9534F", color0: "#3B6FB6", borderColor: "#D9534F", borderColor0: "#3B6FB6" } },
+            { type: "candlestick", data: k, itemStyle: { color: "#D9534F", color0: "#3B6FB6", borderColor: "#D9534F", borderColor0: "#3B6FB6" },
+              markLine: marks.length ? { symbol: "none", silent: true, data: marks } : undefined },
             { name: "50일선", type: "line", data: c.ma50, symbol: "none", lineStyle: { width: 1.3, color: "#F08C00" } },
             { name: "150일선", type: "line", data: c.ma150, symbol: "none", lineStyle: { width: 1.3, color: "#888" } },
             { name: "거래량", type: "bar", xAxisIndex: 1, yAxisIndex: 1, data: vol },
