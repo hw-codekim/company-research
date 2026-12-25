@@ -1,14 +1,16 @@
 // 이벤트 일정 (events.html, data/events.json — stock_price/collector/event_calendar.py) 2026-12-25
 // 보기: 일 · 주 · 월 · 분기, 분류 필터, 종목 검색
 (function () {
-    const CATS = [["실적", "earn"], ["IR·NDR", "ir"], ["주총", "agm"], ["정책·지표", "macro"], ["학회·행사", "conf"], ["만기·휴장", "exp"]];
+    const CATS = [["실적", "earn"], ["IR·NDR", "ir"], ["주총", "agm"], ["정책·지표", "macro"], ["학회·행사", "conf"], ["빅테크", "tech"], ["우주·발사", "space"], ["만기·휴장", "exp"]];
     const CLS = Object.fromEntries(CATS);
     const WD = ["일", "월", "화", "수", "목", "금", "토"];
+    let mstyle = localStorage.getItem("evMonth") || "grid";   // 월 보기: grid(달력) / list(리스트)
     let D = null, view = "month", anchor = null, on = new Set(CATS.map(c => c[0])), q = "";
 
     const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
     const add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+    const tt = e => e.est && !e.title.includes("예상") ? `${e.title} (예상)` : e.title;
     const md = d => `${d.getMonth() + 1}/${d.getDate()}`;
 
     // 날짜별 묶기 (d~d2 기간 행사는 매일)
@@ -25,7 +27,7 @@
     }
 
     const evRow = e => `<li class="ev-item ${CLS[e.cat]}${e.est ? " est" : ""}"><span class="ev-cat ${CLS[e.cat]}">${e.cat}</span>
-        ${e.code ? `<a class="ev-name" href="https://hw-codekim.github.io/stock-screening/stock-search.html#${e.code}" target="_blank" rel="noopener">${e.title}</a>` : `<b>${e.title}</b>`}
+        ${e.code ? `<a class="ev-name" href="https://hw-codekim.github.io/stock-screening/stock-search.html#${e.code}" target="_blank" rel="noopener">${tt(e)}</a>` : `<b>${tt(e)}</b>`}
         ${e.sector ? `<span class="ev-sec">${e.sector}</span>` : ""}${e.d2 ? `<span class="ev-sec">${e.d.slice(5).replace("-", "/")}~${e.d2.slice(5).replace("-", "/")}</span>` : ""}
         ${e.note ? `<span class="ev-note">${e.note}</span>` : ""}${e.url ? ` <a class="ev-src" href="${e.url}" target="_blank" rel="noopener">공시</a>` : ""}
         ${e.src && !e.url ? `<span class="ev-srcs">${e.src}</span>` : ""}</li>`;
@@ -51,7 +53,7 @@
             cells.push(`<div class="ev-cell${d.getMonth() !== m ? " out" : ""}${k === D.today ? " today" : ""}${d.getDay() === 0 ? " sun" : d.getDay() === 6 ? " sat" : ""}" data-d="${k}">
                 <div class="ev-cell-d">${d.getDate()}</div>
                 ${Object.entries(cnt).map(([c, n]) => `<span class="ev-chip ${CLS[c]}">${c} ${n}</span>`).join("")}
-                ${named.slice(0, 4).map(e => `<div class="ev-line ${CLS[e.cat]}">${e.title}</div>`).join("")}${named.length > 4 ? `<div class="ev-more">+${named.length - 4}</div>` : ""}</div>`);
+                ${named.slice(0, 4).map(e => `<div class="ev-line ${CLS[e.cat]}${e.est ? " est" : ""}">${tt(e)}</div>`).join("")}${named.length > 4 ? `<div class="ev-more">+${named.length - 4}</div>` : ""}</div>`);
         }
         return `<div class="ev-grid">${WD.map((w, i) => `<div class="ev-wd${i === 0 ? " sun" : i === 6 ? " sat" : ""}">${w}</div>`).join("")}${cells.join("")}</div>`;
     }
@@ -68,7 +70,10 @@
             box.innerHTML = dayList(days);
         } else if (view === "month") {
             title.textContent = `${a.getFullYear()}년 ${a.getMonth() + 1}월`;
-            box.innerHTML = monthGrid(a.getFullYear(), a.getMonth());
+            if (mstyle === "list") {
+                const days = []; for (let d = new Date(a.getFullYear(), a.getMonth(), 1); d.getMonth() === a.getMonth(); d = add(d, 1)) days.push(d);
+                box.innerHTML = dayList(days);
+            } else box.innerHTML = monthGrid(a.getFullYear(), a.getMonth());
             box.querySelectorAll(".ev-cell").forEach(c => c.onclick = () => { anchor = parse(c.dataset.d); setView("day"); });
         } else {
             const qs = Math.floor(a.getMonth() / 3) * 3, s = new Date(a.getFullYear(), qs, 1), e = new Date(a.getFullYear(), qs + 3, 0);
@@ -85,6 +90,8 @@
     function setView(v) {
         view = v;
         document.querySelectorAll(".ev-view").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+        document.getElementById("ev-mstyle").style.display = v === "month" ? "" : "none";
+        document.querySelectorAll(".ev-ms").forEach(b => b.classList.toggle("on", b.dataset.m === mstyle));
         render();
     }
 
@@ -102,6 +109,7 @@
         document.getElementById("ev-cats").innerHTML = CATS.map(([c, k]) => `<button type="button" class="ev-cat-btn ${k}" data-c="${c}">${c} <em></em></button>`).join("");
         document.querySelectorAll(".ev-cat-btn").forEach(b => b.onclick = () => { on.has(b.dataset.c) ? on.delete(b.dataset.c) : on.add(b.dataset.c); render(); });
         document.querySelectorAll(".ev-view").forEach(b => b.onclick = () => setView(b.dataset.v));
+        document.querySelectorAll(".ev-ms").forEach(b => b.onclick = () => { mstyle = b.dataset.m; localStorage.setItem("evMonth", mstyle); setView("month"); });
         document.getElementById("ev-prev").onclick = () => move(-1);
         document.getElementById("ev-next").onclick = () => move(1);
         document.getElementById("ev-today").onclick = () => { anchor = parse(D.today); render(); };

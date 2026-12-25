@@ -49,3 +49,8 @@
 
 /* 12/25 메뉴 6개: 좁은 화면에서 가로 스크롤 */
 @media (max-width: 640px) { .site-nav { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; max-width: 100%; gap: 14px !important; } .site-nav a { flex: 0 0 auto; } }
+
+/* 12/25 빅테크·우주·발사, 월 보기 달력/리스트 */
+.tech { --c: #0B6E79; --b: #E2F4F6; } .space { --c: #B35400; --b: #FFEEDD; }
+.ev-ms.on { background: #14315C; color: #fff; }
+.ev-line.est { opacity: .6; }

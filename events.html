@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="assets/style.css?v=9">
 <link rel="stylesheet" href="assets/kr-charts.css?v=6">
 <link rel="stylesheet" href="assets/daily-page.css?v=5">
-<link rel="stylesheet" href="assets/events.css?v=2">
+<link rel="stylesheet" href="assets/events.css?v=3">
 </head>
 <body>
 
@@ -16,7 +16,7 @@
     <div class="header-left">
         <div>
             <h1>이벤트 일정</h1>
-            <div class="sub">실적 발표 · IR/NDR · 주총 · 금리·물가 · 학회 · 만기·휴장</div>
+            <div class="sub">실적 발표 · IR/NDR · 주총 · 금리·물가 · 학회 · 빅테크 · 로켓 발사 · 만기·휴장</div>
         </div>
         <nav class="site-nav" style="display:flex;gap:18px;margin-top:6px"><a href="index.html">기업분석</a><a href="watchlist.html">관심종목</a><a href="entry.html">초입</a><a href="foreign.html">외국인유입</a><a href="golden.html">골든크로스</a><a href="events.html">일정</a></nav>
     </div>
@@ -25,6 +25,7 @@
 <div class="container">
     <div class="ev-bar">
         <div class="ev-views"><button type="button" class="ev-view" data-v="day">일</button><button type="button" class="ev-view" data-v="week">주</button><button type="button" class="ev-view" data-v="month">월</button><button type="button" class="ev-view" data-v="quarter">분기</button></div>
+        <div class="ev-views" id="ev-mstyle"><button type="button" class="ev-ms" data-m="grid">달력</button><button type="button" class="ev-ms" data-m="list">리스트</button></div>
         <div class="ev-nav"><button type="button" id="ev-prev">◀</button><button type="button" id="ev-today">오늘</button><button type="button" id="ev-next">▶</button></div>
         <h2 id="ev-title" class="ev-title"></h2>
         <input id="ev-q" class="ev-q" type="search" placeholder="종목·일정 검색">
@@ -38,6 +39,7 @@
             <li>실적: DART 잠정실적 공시(지난 발표), 결산실적공시 예고(예정일), 예상 = 작년 같은 시기 발표일 + 52주(같은 요일)로 추정한 날짜(시총 5,000억 이상, 이번 시즌 아직 발표·예고 전인 종목만). 예상은 흐리게 표시합니다.</li>
             <li>IR·NDR: DART "기업설명회(IR)개최" 공시의 행사일·목적·방식. 주총: "주주총회소집결의" 공시의 주총일. 종목 일정은 시총 1,000억 이상.</li>
             <li>정책·지표·학회: FOMC(연준 2026-11-12 발표 일정), 한국은행 금통위, 미국 CPI(BLS), CES·JP모건 헬스케어·AACR·ASCO. 금통위 2월 이후와 일부 학회 날짜는 2차 자료라 공식 확인이 필요합니다.</li>
+            <li>빅테크·우주·발사·뉴스 예상: MWC·GTC·컴퓨텍스·빌드 등 공식 발표 날짜와, 갤럭시 언팩·빅테크 실적·스타십·한빛-나노·누리호 6차·MSCI 시장분류·정책 시행처럼 뉴스에 나온 예상 날짜. 예상은 "(예상)"을 붙이고 흐리게 표시하며, "1월 중"처럼 날짜가 없으면 그 달 안의 날짜에 임시로 둡니다. 고정 일정은 1년 앞까지 보여줍니다.</li>
             <li>만기·휴장: 국내 옵션 만기(둘째 목요일, 3·6·9·12월 동시만기), 미국 옵션 만기(셋째 금요일), 국내 공휴일·연말 휴장. 계산값입니다.</li>
             <li>매일 15:40 일일 업데이트 뒤 갱신. 지난 45일 ~ 앞으로 120일. 종목 이름을 누르면 종목검색, "공시"는 DART 원문.</li>
         </ul>
@@ -45,6 +47,6 @@
 </div>
 
 <button id="scroll-top-btn" class="scroll-top-btn" title="맨 위로">▲ 최상위</button>
-<script src="assets/events.js?v=1"></script>
+<script src="assets/events.js?v=2"></script>
 </body>
 </html>
