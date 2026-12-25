@@ -53,9 +53,73 @@
             <div class="dp-wrap"><table class="dp-table sig-sec-table ${"hide-dn"}"><thead><tr><th>섹터</th><th>상태</th><th>종목수</th><th>시총합계</th><th>비중 변화</th>
             <th>당일<br><span class="sm">${p.day || ""}</span></th><th>최근 5일</th><th>직전 5일</th><th>최근 순매수</th><th>직전 순매수</th><th>섹터 거래대금 대비</th></tr></thead><tbody>${rows}</tbody></table></div>
             <button type="button" class="sig-toggle" id="sig-toggle">감소 섹터 ${nDn}개 보기 ▼</button>
+            <h2 class="dp-h">📈 섹터별 비중 그래프 <span>막대: 최근 5일(진한색) vs 직전 5일(연한색) 비중 · 표 순서</span></h2>
+            <div class="kc-card sig-chart-card"><div id="sig-sum-chart"></div></div>
+            <h2 class="dp-h">📊 섹터 일별 거래대금·비중 <span>표의 섹터 이름을 누르거나 아래에서 선택 · 최근 10거래일</span></h2>
+            <div class="kc-card sig-chart-card"><select id="sig-sec-pick" class="sig-pick">${data.sectors.map(r => `<option>${r.sector}</option>`).join("")}</select>
+                <div id="sig-day-chart"></div></div>
             <p class="small sig-note">시장 거래대금: 최근 5일 ${Math.round(p.mv_recent / 10000).toLocaleString()}조 · 직전 5일 ${Math.round(p.mv_prior / 10000).toLocaleString()}조. 섹터 거래대금 대비 = 최근 5일 순매수 ÷ 그 섹터 종목 거래대금 합.</p>`;
         const tbl = box.querySelector("table"), btn = document.getElementById("sig-toggle");
-        btn.onclick = () => { const h = tbl.classList.toggle("hide-dn"); btn.textContent = `감소 섹터 ${nDn}개 ${h ? "보기 ▼" : "숨기기 ▲"}`; };
+        btn.onclick = () => { const h = tbl.classList.toggle("hide-dn"); btn.textContent = `감소 섹터 ${nDn}개 ${h ? "보기 ▼" : "숨기기 ▲"}`; drawSum(data, !h); };
+        drawSum(data, false);
+        const pick = document.getElementById("sig-sec-pick");
+        pick.onchange = () => drawDay(data, pick.value);
+        tbl.querySelectorAll("td.sec-name").forEach(td => {
+            td.style.cursor = "pointer"; td.title = "일별 그래프 보기";
+            td.onclick = () => { pick.value = td.textContent; drawDay(data, td.textContent); document.getElementById("sig-day-chart").scrollIntoView({ behavior: "smooth", block: "center" }); };
+        });
+        drawDay(data, data.sectors[0].sector);
+    }
+
+    // 섹터 비중 요약: 가로 막대(최근 5일 vs 직전 5일), 표 순서 그대로 — 감소 섹터는 버튼을 눌렀을 때만
+    let sumChart = null, dayChart = null;
+    function drawSum(data, showDn) {
+        const rows = data.sectors.filter(r => showDn || r.state !== "감소").slice().reverse();
+        const el = document.getElementById("sig-sum-chart");
+        el.style.height = `${Math.max(260, rows.length * 34 + 60)}px`;
+        if (sumChart) sumChart.dispose();
+        sumChart = echarts.init(el);
+        const p = data.period;
+        sumChart.setOption({
+            animation: false,
+            grid: { left: 78, right: 56, top: 30, bottom: 24 },
+            legend: { top: 0, textStyle: { fontSize: 11 }, data: [`최근 5일(${p.recent})`, `직전 5일(${p.prior})`] },
+            tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, textStyle: { fontSize: 11 },
+                formatter: ps => { const r = rows[ps[0].dataIndex]; return `<b>${r.sector}</b> · ${r.state}<br>최근 5일 ${fmt(r.sh_r)} (${eok(r.net_r)})<br>직전 5일 ${fmt(r.sh_p)} (${eok(r.net_p)})<br>비중 변화 ${fmt(r.chg)}p`; } },
+            xAxis: { type: "value", axisLabel: { fontSize: 9, formatter: v => `${v}%` }, splitLine: { lineStyle: { color: "#F0F3F8" } } },
+            yAxis: { type: "category", data: rows.map(r => r.sector), axisLabel: { fontSize: 11 }, axisTick: { show: false } },
+            series: [
+                { name: `최근 5일(${p.recent})`, type: "bar", barGap: "10%", barMaxWidth: 12, data: rows.map(r => ({ value: r.sh_r, itemStyle: { color: r.sh_r >= 0 ? "#D9534F" : "#3B6FB6" } })),
+                  label: { show: true, position: "right", fontSize: 9, color: "#555", formatter: o => `${(rows[o.dataIndex].chg > 0 ? "+" : "")}${rows[o.dataIndex].chg.toFixed(2)}%p` } },
+                { name: `직전 5일(${p.prior})`, type: "bar", barMaxWidth: 12, data: rows.map(r => ({ value: r.sh_p, itemStyle: { color: r.sh_p >= 0 ? "#F2B8B5" : "#AFC4E6" } })) },
+            ],
+        });
+        sumChart.on("click", o => { const sec = rows[o.dataIndex].sector; document.getElementById("sig-sec-pick").value = sec; drawDay(data, sec); });
+    }
+
+    // 섹터 하루하루: 위 = 외국인 순매수(억, 막대) + 비중(%, 선) / 아래 = 섹터 거래대금(억)
+    function drawDay(data, sec) {
+        const r = data.sectors.find(x => x.sector === sec); if (!r || !r.daily) return;
+        const p = data.period, dd = r.daily, el = document.getElementById("sig-day-chart");
+        if (!dayChart) { dayChart = echarts.init(el); window.addEventListener("resize", () => dayChart.resize()); }
+        const mark = { symbol: "none", silent: true, label: { show: false }, lineStyle: { color: "#bbb", type: "dashed" }, data: [{ xAxis: p.dates[5] }] };
+        dayChart.setOption({
+            animation: false,
+            title: { text: `${sec} · ${r.state} · 비중 변화 ${fmt(r.chg)}p`, left: 4, top: 0, textStyle: { fontSize: 12, color: "#14213D" } },
+            legend: { top: 20, left: 4, itemWidth: 14, textStyle: { fontSize: 10 }, data: ["외국인 순매수", "비중", "섹터 거래대금"] },
+            grid: [{ left: 56, right: 52, top: 58, height: "42%" }, { left: 56, right: 52, top: "68%", height: "22%" }],
+            tooltip: { trigger: "axis", textStyle: { fontSize: 11 }, formatter: ps => { const i = ps[0].dataIndex;
+                return `<b>${p.dates[i]}</b> ${i < 5 ? "직전 5일" : "최근 5일"}<br>외국인 순매수 ${eok(dd.net[i])}<br>비중 ${fmt(dd.sh[i])} (시장 거래대금 ${(p.mv[i] / 10000).toFixed(1)}조)<br>섹터 거래대금 ${dd.tv[i].toLocaleString()}억`; } },
+            xAxis: [{ type: "category", data: p.dates, axisLabel: { fontSize: 9 } }, { type: "category", data: p.dates, gridIndex: 1, axisLabel: { fontSize: 9 } }],
+            yAxis: [{ name: "억", nameTextStyle: { fontSize: 9 }, axisLabel: { fontSize: 9 }, splitLine: { lineStyle: { color: "#F0F3F8" } } },
+                    { name: "%", nameTextStyle: { fontSize: 9 }, axisLabel: { fontSize: 9 }, splitLine: { show: false } },
+                    { gridIndex: 1, name: "억", nameTextStyle: { fontSize: 9 }, axisLabel: { fontSize: 9 }, splitLine: { lineStyle: { color: "#F0F3F8" } } }],
+            series: [
+                { name: "외국인 순매수", type: "bar", barMaxWidth: 26, data: dd.net.map(v => ({ value: v, itemStyle: { color: v >= 0 ? "#D9534F" : "#3B6FB6" } })), itemStyle: { color: "#D9534F" }, markLine: mark },
+                { name: "비중", type: "line", yAxisIndex: 1, data: dd.sh, symbolSize: 5, lineStyle: { width: 1.6, color: "#7B4FB6" }, itemStyle: { color: "#7B4FB6" } },
+                { name: "섹터 거래대금", type: "bar", xAxisIndex: 1, yAxisIndex: 2, barMaxWidth: 26, data: dd.tv, itemStyle: { color: "#B8C4D6" } },
+            ],
+        }, true);
     }
 
     window.sigRender = data => { indices(data); sectors(data); };

@@ -185,7 +185,8 @@ def sector_table(univ, flows, idx):
     mv_r, mv_p = sum(val[d] for d in recent), sum(val[d] for d in prior)
     agg = {}
     for u in univ:
-        a = agg.setdefault(u["sector"], {"n": 0, "cap": 0, "net_d": 0, "net_r": 0, "net_p": 0, "tv_r": 0})
+        a = agg.setdefault(u["sector"], {"n": 0, "cap": 0, "net_d": 0, "net_r": 0, "net_p": 0, "tv_r": 0,
+                                         "dnet": [0.0] * len(dates), "dtv": [0.0] * len(dates)})
         fl, p = flows[u["code"]], u["p"]
         a["n"] += 1
         a["cap"] += u["s"].get("cap") or 0
@@ -194,6 +195,10 @@ def sector_table(univ, flows, idx):
         a["net_p"] += sum((fl.get(d) or {}).get("frgn") or 0 for d in prior)
         pos = {x: i for i, x in enumerate(p["dates"][-15:], len(p["dates"]) - 15)}
         a["tv_r"] += sum(tv(p, pos[d]) for d in recent if d in pos)
+        for j, d in enumerate(dates):   # 12/25 섹터 일별 그래프: 외국인 순매수·섹터 거래대금(억)
+            a["dnet"][j] += (fl.get(d) or {}).get("frgn") or 0
+            if d in pos:
+                a["dtv"][j] += tv(p, pos[d])
     rows = []
     for sec, a in agg.items():
         sh_r, sh_p = a["net_r"] / mv_r * 100, a["net_p"] / mv_p * 100
@@ -202,11 +207,14 @@ def sector_table(univ, flows, idx):
         rows.append({"sector": sec, "state": state, "n": a["n"], "cap": round(a["cap"]), "chg": round(chg, 3),
                      "sh_d": round(a["net_d"] / val[recent[-1]] * 100, 3), "net_d": round(a["net_d"]),
                      "sh_r": round(sh_r, 3), "sh_p": round(sh_p, 3), "net_r": round(a["net_r"]), "net_p": round(a["net_p"]),
-                     "vs_tv": r1(a["net_r"] / a["tv_r"] * 100, 2) if a["tv_r"] else None})
+                     "vs_tv": r1(a["net_r"] / a["tv_r"] * 100, 2) if a["tv_r"] else None,
+                     "daily": {"net": [round(x) for x in a["dnet"]], "tv": [round(x) for x in a["dtv"]],
+                               "sh": [round(x / val[d] * 100, 3) for x, d in zip(a["dnet"], dates)]}})
     order = {"순유입 증가": 0, "순매도 축소": 1, "감소": 2}
     rows.sort(key=lambda r: (order[r["state"]], -r["chg"]))
     period = {"day": recent[-1][5:], "recent": f"{recent[0][5:]}~{recent[-1][5:]}", "prior": f"{prior[0][5:]}~{prior[-1][5:]}",
-              "mv_recent": round(mv_r), "mv_prior": round(mv_p)}
+              "mv_recent": round(mv_r), "mv_prior": round(mv_p),
+              "dates": [d[5:].replace("-", "/") for d in dates], "mv": [round(val[d]) for d in dates]}
     return rows, period
 
 

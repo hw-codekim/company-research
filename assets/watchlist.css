@@ -67,3 +67,8 @@
 .sig-toggle { margin: 8px 0 4px; font-size: 0.78rem; padding: 4px 12px; border: 1px solid #C9D6E8; border-radius: 14px; background: #fff; color: #14315C; cursor: pointer; }
 .sig-note { color: #888; font-size: 0.72rem; }
 @media (max-width: 760px) { .sig-idx-grid { grid-template-columns: 1fr; } .sig-idx-chart { height: 230px; } }
+
+.sig-chart-card { padding: 10px 12px; margin-bottom: 12px; }
+#sig-day-chart { height: 380px; }
+.sig-pick { font-size: 0.8rem; padding: 3px 8px; border: 1px solid #C9D6E8; border-radius: 4px; margin-bottom: 6px; }
+@media (max-width: 640px) { #sig-day-chart { height: 340px; } }
