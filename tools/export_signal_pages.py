@@ -76,7 +76,13 @@ def load_universe(data_dir, asof):
         if not d or d[-1] != asof or len(d) < 30:
             continue
         out.append({"code": code, "s": s, "p": p, "sector": sector_of(code, s)})
-    return out
+    # 종목 중복 금지(12/25 사용자): 코드 기준 한 번만 → 한 종목은 섹터 하나, 표 하나에만
+    seen, uniq = set(), []
+    for u in sorted(out, key=lambda x: x["code"]):
+        if u["code"] not in seen:
+            seen.add(u["code"])
+            uniq.append(u)
+    return uniq
 
 
 def flow_by_date(s, dates):
@@ -108,7 +114,7 @@ def chart(p):
     k = -CHART_DAYS
     rnd = lambda xs: [None if x is None else round(x, 2) for x in xs[k:]]
     return {"d": [x[5:].replace("-", "/") for x in p["dates"][k:]], "o": p["open"][k:], "h": p["high"][k:],
-            "l": p["low"][k:], "c": p["close"][k:], "v": p["volume"][k:], "ma50": rnd(p["ma50"]), "ma150": rnd(p["ma150"])}
+            "l": p["low"][k:], "c": p["close"][k:], "v": p["volume"][k:], "ma20": rnd(p["ma20"]), "ma50": rnd(p["ma50"]), "ma150": rnd(p["ma150"])}
 
 
 def base_item(u, fl):
@@ -277,6 +283,11 @@ def main(data_dir=DEFAULT_DATA):
                                    ["vol_mult", "거래량", "배"], ["surge_chg", "급증일 등락", "%"], ["vs150", "150일선 대비", "%"]],
                          "items": g}]}
     write("golden.json", golden)
+
+    for name, obj in (("foreign", foreign), ("golden", golden)):
+        codes = [it["code"] for t in obj["tiers"] for it in t["items"]]
+        assert len(codes) == len(set(codes)), f"{name}: 종목 중복"
+    assert sum(r["n"] for r in sectors) == len(univ), "섹터 종목 중복"
 
     cnt = {}
     for u in univ:

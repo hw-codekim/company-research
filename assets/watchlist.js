@@ -62,6 +62,9 @@ function wlRender() {
     document.querySelectorAll(".wl-chart").forEach(el => wlObs.observe(el));
 }
 
+// 20일선이 데이터에 없으면(예전 json) 차트 종가로 계산 — 앞 19일은 빈칸
+const wlMa = (cs, n) => cs.map((_, i) => i < n - 1 ? null : +(cs.slice(i - n + 1, i + 1).reduce((a, b) => a + b, 0) / n).toFixed(2));
+
 function wlDraw(el, it) {
     const c = it.chart, chart = echarts.init(el);
     const k = c.d.map((_, i) => [c.o[i], c.c[i], c.l[i], c.h[i]]);
@@ -80,6 +83,7 @@ function wlDraw(el, it) {
         series: [
             { type: "candlestick", data: k, itemStyle: { color: "#D9534F", color0: "#3B6FB6", borderColor: "#D9534F", borderColor0: "#3B6FB6" },
               markLine: marks.length ? { symbol: "none", silent: true, data: marks } : undefined },
+            { name: "20일선", type: "line", data: c.ma20 || wlMa(c.c, 20), symbol: "none", lineStyle: { width: 1.1, color: "#5BAA6B" } },
             { name: "50일선", type: "line", data: c.ma50, symbol: "none", lineStyle: { width: 1.3, color: "#F08C00" } },
             { name: "150일선", type: "line", data: c.ma150, symbol: "none", lineStyle: { width: 1.3, color: "#888" } },
             { name: "거래량", type: "bar", xAxisIndex: 1, yAxisIndex: 1, data: vol },
