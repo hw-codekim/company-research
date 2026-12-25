@@ -72,3 +72,26 @@
 #sig-day-chart { height: 380px; }
 .sig-pick { font-size: 0.8rem; padding: 3px 8px; border: 1px solid #C9D6E8; border-radius: 4px; margin-bottom: 6px; }
 @media (max-width: 640px) { #sig-day-chart { height: 340px; } }
+
+/* 12/25 외국인유입: 상단 거래대금 요약·섹터 종목 펼침 */
+.sig-sum { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 12px 14px; margin: 6px 0 4px; }
+.sig-sum-item { display: flex; flex-direction: column; min-width: 92px; }
+.sig-sum-item span { font-size: 0.72rem; color: #777; }
+.sig-sum-item b { font-size: 1.05rem; color: #14213D; }
+.sig-sum-item em { font-style: normal; font-size: 0.8rem; color: #555; font-weight: 600; }
+.sig-sum-item.f b, .sig-sum-item.f em { color: #1F4E9E; }
+.sig-sum-item.total { padding-right: 18px; border-right: 1px solid #E3E8F0; }
+.sig-state.etc { background: #F4F6FA; color: #999; }
+tr.sig-stocks > td { background: #F8FAFD; padding: 6px 8px 10px; }
+.sig-stock-table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+.sig-stock-table th { color: #888; font-weight: 500; border-bottom: 1px solid #E3E8F0; padding: 3px 6px; text-align: right; white-space: nowrap; }
+.sig-stock-table td { border-bottom: 1px solid #EEF2F7; padding: 3px 6px; text-align: right; white-space: nowrap; }
+.sig-stock-table th:first-child, .sig-stock-table td:first-child, .sig-stock-table td.sec, .sig-stock-table th:nth-child(2) { text-align: left; }
+.sig-stock-table .up { color: #B4342A; } .sig-stock-table .down { color: #2E5FA3; }
+@media (max-width: 640px) { .sig-sum-item.total { border-right: none; width: 100%; } }
+
+.sig-sc-card { padding: 8px 10px; }
+.sig-sc-head { font-size: 0.8rem; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sig-sc-head b { color: #14213D; font-size: 0.88rem; }
+.sig-sc-head .up { color: #B4342A; } .sig-sc-head .down { color: #2E5FA3; }
+.sig-sc-chart { height: 220px; }

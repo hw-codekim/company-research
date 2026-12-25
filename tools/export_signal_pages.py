@@ -96,8 +96,14 @@ def flow_by_date(s, dates):
     return out
 
 
-def tv(p, i):
-    """거래대금 근사(억) = 대표가격 (고가+저가+종가)/3 × 거래량 — 일별 거래대금이 입력에 없어서 (상한가처럼 변동폭 큰 날 종가×거래량은 과대)"""
+IV_TV = {}   # {code: {YYYY-MM-DD: 실제 거래대금(억)}} — investor_value 캐시에서 (main 에서 채움)
+
+
+def tv(p, i, code=None):
+    """실제 거래대금이 캐시에 있으면 그것, 없으면 거래대금 근사(억) = 대표가격 (고가+저가+종가)/3 × 거래량 — 일별 거래대금이 입력에 없어서 (상한가처럼 변동폭 큰 날 종가×거래량은 과대)"""
+    real = (IV_TV.get(code) or {}).get(p["dates"][i]) if code else None
+    if real:
+        return real
     return (p["high"][i] + p["low"][i] + p["close"][i]) / 3 * p["volume"][i] / 1e8
 
 
@@ -166,7 +172,7 @@ def foreign_signal(u, fl):
         avg = sum(prev) / len(prev) if prev else 0
         if prev and f < 3 * avg:
             continue
-        value = tv(p, i)
+        value = tv(p, i, u["code"])
         if value <= 0 or f < 0.03 * value:
             continue
         hit = {"sig_date": d[i][5:].replace("-", "/"), "body": r1((c[i] / o[i] - 1) * 100), "body_ratio": round((c[i] - o[i]) / rng * 100),
@@ -174,48 +180,106 @@ def foreign_signal(u, fl):
     return hit
 
 
-def sector_table(univ, flows, idx):
-    """섹터별 외국인 순매수 합 ÷ (코스피+코스닥 거래대금) — 최근 5일 vs 직전 5일"""
-    val = {}
-    for key in ("kospi", "kosdaq"):
-        for r in idx[key]["table"]:
-            val[r["date"]] = val.get(r["date"], 0) + (r.get("value") or 0) / 1e8
-    dates = [d for d in univ[0]["p"]["dates"] if d in val][-10:]
-    recent, prior = dates[-5:], dates[:5]
-    mv_r, mv_p = sum(val[d] for d in recent), sum(val[d] for d in prior)
+IV_DEFAULT = os.path.join(os.path.dirname(REPO), "stock_price", "cache", "investor_value.json")
+OFFSETS = [("D", 0), ("D-1", 1), ("D-2", 2), ("D-3", 3), ("D-4", 4), ("1주전", 5), ("1M", 21), ("3M", 63)]
+OTHER = "기타(시총 1,000억 미만 등)"
+
+
+def load_iv(path):
+    """stock_price/collector/investor_value.py 캐시 → (dates, {code: {YYYYMMDD: [tv, fb, fs, ob, os, pb, ps]}}) 억"""
+    if not os.path.exists(path):
+        return [], {}
+    c = load_json(path)
+    return c.get("dates") or [], c.get("data") or {}
+
+
+def market_summary(iv_dates, iv, d):
+    """D 하루 코스피+코스닥 전 종목 합: 전체 거래대금, 외국인·기관·개인 거래대금((매수+매도)/2)과 비중"""
+    tot = fr = og = pr = 0.0
+    for rows in iv.values():
+        v = rows.get(d)
+        if v:
+            tot += v[0]; fr += (v[1] + v[2]) / 2; og += (v[3] + v[4]) / 2; pr += (v[5] + v[6]) / 2
+    if not tot:
+        return None
+    etc = max(tot - fr - og - pr, 0)
+    sh = lambda x: round(x / tot * 100, 2)
+    return {"date": f"{d[4:6]}/{d[6:]}", "total": round(tot), "frgn": round(fr), "orgn": round(og), "prsn": round(pr), "etc": round(etc),
+            "frgn_pct": sh(fr), "orgn_pct": sh(og), "prsn_pct": sh(pr), "etc_pct": sh(etc)}
+
+
+def sector_table(univ, iv_dates, iv, asof, idx_ret=None):
+    """외국인 거래대금((매수+매도)/2, 전 종목 합)을 100%로 놓고 섹터별 비중 — D~D-4·1주전·1M·3M, 비중 변화 = D − D-1 (12/25 사용자)"""
+    d0 = asof.replace("-", "")
+    if d0 not in iv_dates:
+        return [], None
+    n = iv_dates.index(d0)
+    cols = [(lab, iv_dates[n - k]) for lab, k in OFFSETS if n - k >= 0]
+    chart_dates = iv_dates[max(0, n - 9):n + 1]     # 섹터별 차트: 최근 10거래일 거래대금·외국인 순매수 (12/25)
+    need = sorted(set(d for _, d in cols) | set(chart_dates))
+    fr_tot = {d: sum((r[d][1] + r[d][2]) / 2 for r in iv.values() if d in r) for d in need}
+    sec_of = {u["code"]: u["sector"] for u in univ}
     agg = {}
+    for code, rows in iv.items():
+        sec = sec_of.get(code, OTHER)
+        a = agg.setdefault(sec, {"fv": {d: 0.0 for d in need}, "net": 0.0, "tv": 0.0,
+                                 "dtv": {d: 0.0 for d in chart_dates}, "dnet": {d: 0.0 for d in chart_dates}})
+        for d in need:
+            v = rows.get(d)
+            if v:
+                a["fv"][d] += (v[1] + v[2]) / 2
+                if d in a["dtv"]:
+                    a["dtv"][d] += v[0]
+                    a["dnet"][d] += v[1] - v[2]
+        v = rows.get(d0)
+        if v:
+            a["net"] += v[1] - v[2]
+            a["tv"] += v[0]
+    by_sec = {}
     for u in univ:
-        a = agg.setdefault(u["sector"], {"n": 0, "cap": 0, "net_d": 0, "net_r": 0, "net_p": 0, "tv_r": 0,
-                                         "dnet": [0.0] * len(dates), "dtv": [0.0] * len(dates)})
-        fl, p = flows[u["code"]], u["p"]
-        a["n"] += 1
-        a["cap"] += u["s"].get("cap") or 0
-        a["net_d"] += (fl.get(recent[-1]) or {}).get("frgn") or 0
-        a["net_r"] += sum((fl.get(d) or {}).get("frgn") or 0 for d in recent)
-        a["net_p"] += sum((fl.get(d) or {}).get("frgn") or 0 for d in prior)
-        pos = {x: i for i, x in enumerate(p["dates"][-15:], len(p["dates"]) - 15)}
-        a["tv_r"] += sum(tv(p, pos[d]) for d in recent if d in pos)
-        for j, d in enumerate(dates):   # 12/25 섹터 일별 그래프: 외국인 순매수·섹터 거래대금(억)
-            a["dnet"][j] += (fl.get(d) or {}).get("frgn") or 0
-            if d in pos:
-                a["dtv"][j] += tv(p, pos[d])
-    rows = []
+        by_sec.setdefault(u["sector"], []).append(u)
+    rows_out = []
     for sec, a in agg.items():
-        sh_r, sh_p = a["net_r"] / mv_r * 100, a["net_p"] / mv_p * 100
-        chg = sh_r - sh_p
-        state = ("순유입 증가" if a["net_r"] > 0 else "순매도 축소") if chg > 0 else "감소"
-        rows.append({"sector": sec, "state": state, "n": a["n"], "cap": round(a["cap"]), "chg": round(chg, 3),
-                     "sh_d": round(a["net_d"] / val[recent[-1]] * 100, 3), "net_d": round(a["net_d"]),
-                     "sh_r": round(sh_r, 3), "sh_p": round(sh_p, 3), "net_r": round(a["net_r"]), "net_p": round(a["net_p"]),
-                     "vs_tv": r1(a["net_r"] / a["tv_r"] * 100, 2) if a["tv_r"] else None,
-                     "daily": {"net": [round(x) for x in a["dnet"]], "tv": [round(x) for x in a["dtv"]],
-                               "sh": [round(x / val[d] * 100, 3) for x, d in zip(a["dnet"], dates)]}})
-    order = {"순유입 증가": 0, "순매도 축소": 1, "감소": 2}
-    rows.sort(key=lambda r: (order[r["state"]], -r["chg"]))
-    period = {"day": recent[-1][5:], "recent": f"{recent[0][5:]}~{recent[-1][5:]}", "prior": f"{prior[0][5:]}~{prior[-1][5:]}",
-              "mv_recent": round(mv_r), "mv_prior": round(mv_p),
-              "dates": [d[5:].replace("-", "/") for d in dates], "mv": [round(val[d]) for d in dates]}
-    return rows, period
+        sh = {lab: round(a["fv"][d] / fr_tot[d] * 100, 2) if fr_tot[d] else None for lab, d in cols}
+        chg = round(sh["D"] - sh["D-1"], 2) if sh.get("D") is not None and sh.get("D-1") is not None else None
+        if sec == OTHER:
+            state = "기타"
+        else:
+            state = ("순유입 증가" if a["net"] > 0 else "순매도 축소") if (chg or 0) > 0 else "감소"
+        members = sorted(by_sec.get(sec, []), key=lambda u: -(u["s"].get("cap") or 0))
+        # 지수 대비 상대강도(당일, 12/25 사용자): 섹터 시총 등락률 − 같은 비중의 지수 등락률(종목마다 자기 시장 코스피/코스닥)
+        cap0 = sret = iret = 0.0
+        for u in members:
+            c = u["p"]["close"]
+            if len(c) < 2 or not c[-2]:
+                continue
+            r = c[-1] / c[-2] - 1
+            w = (u["s"].get("cap") or 0) / (1 + r)      # 전일 시총
+            cap0 += w; sret += w * r
+            iret += w * (idx_ret or {}).get("kosdaq" if u["s"].get("market") == "KOSDAQ" else "kospi", 0)
+        sec_r = round(sret / cap0 * 100, 2) if cap0 else None
+        bench = round(iret / cap0 * 100, 2) if cap0 else None
+        rs = round(sec_r - bench, 2) if cap0 else None
+        stocks = []
+        for u in members:
+            v = (iv.get(u["code"]) or {}).get(d0)
+            p = u["p"]
+            stocks.append({"code": u["code"], "name": u["s"].get("name"), "mid": u["s"].get("mid") or "", "cap": round(u["s"].get("cap") or 0),
+                           "close": p["close"][-1], "d1": r1(pct(p["close"][-1], p["close"][-2])),
+                           "fv": round((v[1] + v[2]) / 2) if v else None,
+                           "fsh": round((v[1] + v[2]) / 2 / fr_tot[d0] * 100, 2) if v and fr_tot[d0] else None,
+                           "fpct": round((v[1] + v[2]) / 2 / v[0] * 100, 1) if v and v[0] else None,
+                           "net": round(v[1] - v[2]) if v else None})
+        rows_out.append({"sector": sec, "state": state, "n": len(members), "cap": round(sum(u["s"].get("cap") or 0 for u in members)),
+                         "chg": chg, "sh": sh, "rs": rs, "sec_r": sec_r, "bench": bench, "fv": round(a["fv"][d0]), "net": round(a["net"]),
+                         "fpct": round(a["fv"][d0] / a["tv"] * 100, 1) if a["tv"] else None,
+                         "daily_tv": [round(a["dtv"][d]) for d in chart_dates], "daily_net": [round(a["dnet"][d]) for d in chart_dates],
+                         "stocks": stocks})
+    order = {"순유입 증가": 0, "순매도 축소": 1, "감소": 2, "기타": 3}
+    rows_out.sort(key=lambda r: (order[r["state"]], -(r["chg"] or 0)))
+    meta = {"cols": [[lab, f"{d[4:6]}/{d[6:]}"] for lab, d in cols], "chart_dates": [f"{d[4:6]}/{d[6:]}" for d in chart_dates],
+            "frgn_total": round(fr_tot[d0]), "frgn_total_prev": round(fr_tot[iv_dates[n - 1]]) if n else None}
+    return rows_out, meta
 
 
 # ── 골든크로스 ────────────────────────────────────────────
@@ -252,7 +316,7 @@ def write(name, obj):
     return path
 
 
-def main(data_dir=DEFAULT_DATA):
+def main(data_dir=DEFAULT_DATA, iv_path=IV_DEFAULT):
     idx = load_json(os.path.join(data_dir, "index_detail.json"))["indices"]
     asof = idx["kospi"]["chart"][-1]["date"]
     univ = load_universe(data_dir, asof)
@@ -260,7 +324,14 @@ def main(data_dir=DEFAULT_DATA):
     gen = datetime.now().strftime("%Y-%m-%d %H:%M")
 
     # 외국인유입
-    sectors, period = sector_table(univ, flows, idx)
+    iv_dates, iv = load_iv(iv_path)
+    idx_ret = {k: idx[k]["chart"][-1]["close"] / idx[k]["chart"][-2]["close"] - 1 for k in ("kospi", "kosdaq")}
+    sectors, smeta = sector_table(univ, iv_dates, iv, asof, idx_ret)
+    if smeta:
+        smeta["idx_ret"] = {k: round(v * 100, 2) for k, v in idx_ret.items()}
+    summary = market_summary(iv_dates, iv, asof.replace("-", "")) if iv else None
+    global IV_TV
+    IV_TV = {c: {f"{d[:4]}-{d[4:6]}-{d[6:]}": v[0] for d, v in rows.items()} for c, rows in iv.items()}
     inflow = {r["sector"] for r in sectors if r["state"] == "순유입 증가"}
     t_in, t_out = [], []
     for u in univ:
@@ -272,7 +343,7 @@ def main(data_dir=DEFAULT_DATA):
     extra_f = [["sig_date", "신호일", ""], ["body", "시가 대비", "%"], ["body_ratio", "몸통", "%몸"],
                ["sig_frgn", "외국인 순매수", "억"], ["sig_mult", "평소 대비", "배"], ["sig_value_pct", "거래대금 대비", "%비"]]
     desc_f = "최근 5거래일 중 하루: 50일선>150일선 · 전일 대비 상승 · 장대양봉(시가 대비 +5%↑, 몸통 60%↑) · 외국인 순매수 10억↑ · 직전 9일 평균(절댓값) 3배↑ · 거래대금 3%↑ · 시총 1,000억↑"
-    foreign = {"generated_at": gen, "asof": asof, "period": period,
+    foreign = {"generated_at": gen, "asof": asof, "summary": summary, "smeta": smeta,
                "indices": [index_block(idx, "kospi"), index_block(idx, "kosdaq")], "sectors": sectors,
                "tiers": [{"tier": 1, "title": "순유입 증가 섹터 종목", "desc": desc_f, "extra": extra_f, "items": t_in},
                          {"tier": 2, "title": "그 외 섹터", "desc": "같은 조건 · 섹터가 순유입 증가가 아닌 종목", "extra": extra_f, "items": t_out}]}
@@ -295,7 +366,7 @@ def main(data_dir=DEFAULT_DATA):
     for name, obj in (("foreign", foreign), ("golden", golden)):
         codes = [it["code"] for t in obj["tiers"] for it in t["items"]]
         assert len(codes) == len(set(codes)), f"{name}: 종목 중복"
-    assert sum(r["n"] for r in sectors) == len(univ), "섹터 종목 중복"
+    assert sum(r["n"] for r in sectors) == len(univ) or not sectors, "섹터 종목 중복"
 
     cnt = {}
     for u in univ:
@@ -310,4 +381,6 @@ def main(data_dir=DEFAULT_DATA):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=DEFAULT_DATA)
-    main(ap.parse_args().data)
+    ap.add_argument("--iv", default=IV_DEFAULT, help="stock_price/cache/investor_value.json")
+    a = ap.parse_args()
+    main(a.data, a.iv)
