@@ -36,20 +36,22 @@ function wlTable(t) {
     const head = `<h2 class="dp-h">⭐ ${t.title} <span>${t.desc} · ${t.items.length}종목${nf ? ` · 최근 5일 수급 유입 ${nf}종목` : ""}</span></h2>`;
     if (!t.items.length) return head + '<p class="placeholder">아직 종목이 없습니다.</p>';
     const rows = t.items.map((it, i) => `<tr><td class="n">${i + 1}</td>
-        <td><a href="https://hw-codekim.github.io/stock-screening/stock-search.html#${it.code}" target="_blank" rel="noopener" class="wl-name">${it.name}</a> <span class="wl-code">${it.code}</span>${wlBadges(it)}</td>
+        <td><a href="#" class="wl-name" onclick="return wlInline(this, '${it.code}')">${it.name}</a> <span class="wl-code">${it.code}</span>${wlBadges(it)} <a href="https://hw-codekim.github.io/stock-screening/stock-search.html#${it.code}" target="_blank" rel="noopener" class="wl-ext" title="종목검색">↗</a></td>
         <td class="sec">${it.sm}</td><td>${wlCap(it.cap)}</td><td class="b">${it.close.toLocaleString()}</td>
         ${ex.map(e => wlExtra(it, e)).join("")}
         ${WL_COLS.map(([k]) => `<td class="${wlCls(it[k])}">${wlPct(it[k])}</td>`).join("")}
         ${wlFlowCell(it.f5, it.fsig, it.fcap)}${wlFlowCell(it.i5, it.isig, it.icap)}
-        <td><a href="#wl-c-${it.code}" class="wl-jump">차트</a></td></tr>`).join("");
+        </tr>`).join("");
     return head + `<div class="dp-wrap"><table class="dp-table wl-table"><thead><tr><th></th><th>종목</th><th>업종</th><th>시총</th><th>종가</th>
         ${ex.map(([, l]) => `<th>${l}</th>`).join("")}
-        ${WL_COLS.map(([, l]) => `<th>${l}</th>`).join("")}<th>외국인 5일</th><th>기관 5일</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+        ${WL_COLS.map(([, l]) => `<th>${l}</th>`).join("")}<th>외국인 5일</th><th>기관 5일</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function wlRender() {
     document.getElementById("wl-tables").innerHTML = wlData.tiers.map(wlTable).join("");
+    wlByCode = Object.fromEntries(wlData.tiers.flatMap(t => t.items).map(it => [it.code, it]));
     if (wlObs) wlObs.disconnect();
+    if (document.body.dataset.inline === "1") { const g = document.getElementById("wl-charts"); if (g) g.innerHTML = ""; return; }   // 12/25 외국인유입·골든크로스: 아래 차트 모음 없이 누르면 펼침
     const items = wlData.tiers.flatMap(t => t.items.map(it => ({ ...it, tier: t.title })));
     const byCode = Object.fromEntries(items.map(it => [it.code, it]));
     document.getElementById("wl-charts").innerHTML = items.length ? `<div class="kc-grid wl-grid">${items.map(it => `
@@ -75,7 +77,6 @@ function wlDraw(el, it) {
     chart.setOption({
         animation: false,
         grid: [{ left: 48, right: 8, top: 14, height: "60%" }, { left: 48, right: 8, top: "76%", height: "16%" }],
-        tooltip: { trigger: "axis", axisPointer: { type: "cross" }, textStyle: { fontSize: 11 } },
         xAxis: [{ type: "category", data: c.d, axisLabel: { fontSize: 9 }, boundaryGap: true },
                 { type: "category", data: c.d, gridIndex: 1, axisLabel: { show: false }, axisTick: { show: false } }],
         yAxis: [{ scale: true, axisLabel: { fontSize: 9 }, splitLine: { lineStyle: { color: "#F0F3F8" } } },
@@ -91,5 +92,35 @@ function wlDraw(el, it) {
     });
     window.addEventListener("resize", () => chart.resize());
 }
+
+// 12/25: 종목 이름을 누르면 그 행 아래에 3개월 차트 (표에 없는 종목은 stock-screening 일봉 json 을 불러옴)
+let wlByCode = {};
+const WL_STOCK_URL = code => `https://hw-codekim.github.io/stock-screening/data/stocks/${code}.json`;
+async function wlChartOf(code) {
+    const it = wlByCode[code];
+    if (it && it.chart) return it;
+    const p = (await (await fetch(WL_STOCK_URL(code))).json()).price, k = -63;
+    return { ...(it || {}), code, chart: { d: p.dates.slice(k).map(x => x.slice(5).replace("-", "/")), o: p.open.slice(k), h: p.high.slice(k), l: p.low.slice(k),
+        c: p.close.slice(k), v: p.volume.slice(k), ma20: p.ma20.slice(k), ma50: p.ma50.slice(k), ma150: p.ma150.slice(k) } };
+}
+function wlInline(a, code, sec) {
+    const tr = a.closest("tr"), next = tr.nextElementSibling;
+    if (next && next.classList.contains("wl-inline")) { next.remove(); return false; }
+    const row = document.createElement("tr");
+    row.className = "wl-inline";
+    row.innerHTML = `<td colspan="${tr.children.length}"><div class="wl-inline-head"></div><div class="wl-inline-chart"><p class="placeholder">차트 불러오는 중...</p></div></td>`;
+    tr.after(row);
+    const el = row.querySelector(".wl-inline-chart"), head = row.querySelector(".wl-inline-head");
+    wlChartOf(code).then(it => {
+        // 12/25: 그래프 위 종목명 · 섹터 · 1D · 1M (차트 종가로 계산)
+        const c = it.chart.c, n = c.length, r = k => n > k && c[n - 1 - k] ? (c[n - 1] / c[n - 1 - k] - 1) * 100 : null;
+        const d1 = r(1), m1 = r(21);
+        head.innerHTML = `<b>${a.textContent}</b> <span class="wl-code">${code}</span> <span class="sec">${sec || it.sm || ""}</span>
+            <span class="${wlCls(d1)}">1D ${wlPct(d1)}</span> <span class="${wlCls(m1)}">1M ${wlPct(m1)}</span>`;
+        el.innerHTML = ""; wlDraw(el, it);
+    }).catch(() => { el.innerHTML = '<p class="placeholder">차트를 불러오지 못했습니다.</p>'; });
+    return false;
+}
+window.wlInline = wlInline;
 
 wlLoad();

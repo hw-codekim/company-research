@@ -86,7 +86,7 @@ tr.sig-stocks > td { background: #F8FAFD; padding: 6px 8px 10px; }
 .sig-stock-table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
 .sig-stock-table th { color: #888; font-weight: 500; border-bottom: 1px solid #E3E8F0; padding: 3px 6px; text-align: right; white-space: nowrap; }
 .sig-stock-table td { border-bottom: 1px solid #EEF2F7; padding: 3px 6px; text-align: right; white-space: nowrap; }
-.sig-stock-table th:first-child, .sig-stock-table td:first-child, .sig-stock-table td.sec, .sig-stock-table th:nth-child(2) { text-align: left; }
+.sig-stock-table th:first-child, .sig-stock-table td:first-child { text-align: left; }
 .sig-stock-table .up { color: #B4342A; } .sig-stock-table .down { color: #2E5FA3; }
 @media (max-width: 640px) { .sig-sum-item.total { border-right: none; width: 100%; } }
 
@@ -95,3 +95,12 @@ tr.sig-stocks > td { background: #F8FAFD; padding: 6px 8px 10px; }
 .sig-sc-head b { color: #14213D; font-size: 0.88rem; }
 .sig-sc-head .up { color: #B4342A; } .sig-sc-head .down { color: #2E5FA3; }
 .sig-sc-chart { height: 220px; }
+
+/* 12/25 종목 이름 누르면 아래에 차트 */
+tr.wl-inline > td { background: #FAFBFD; padding: 6px 4px 10px; }
+.wl-inline-chart { height: 260px; max-width: 900px; }
+.wl-ext { font-size: 0.7rem; color: #8FA3C0; text-decoration: none; margin-left: 3px; }
+.wl-inline-head { font-size: 0.82rem; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 2px 4px 4px; }
+.wl-inline-head b { color: #14213D; font-size: 0.92rem; }
+.wl-inline-head .sec { color: #666; }
+.wl-inline-head .up { color: #B4342A; font-weight: 700; } .wl-inline-head .down { color: #2E5FA3; font-weight: 700; }

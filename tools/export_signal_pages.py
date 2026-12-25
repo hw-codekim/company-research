@@ -128,7 +128,7 @@ def base_item(u, fl):
     last5 = p["dates"][-5:]
     f5 = sum((fl.get(d) or {}).get("frgn") or 0 for d in last5)
     i5 = sum((fl.get(d) or {}).get("inst") or 0 for d in last5)
-    return {"code": u["code"], "name": s.get("name"), "market": s.get("market"), "sm": u["sector"] + (f" · {s['mid']}" if s.get("mid") else ""),
+    return {"code": u["code"], "name": s.get("name"), "market": s.get("market"), "sm": u["sector"],   # 업종은 대분류만 (12/25)
             "cap": round(s.get("cap") or 0), "close": p["close"][-1], "last_date": p["dates"][-1],
             **returns(p), "f5": round(f5), "i5": round(i5), "chart": chart(p)}
 
@@ -275,8 +275,8 @@ def sector_table(univ, iv_dates, iv, asof, idx_ret=None):
                          "fpct": round(a["fv"][d0] / a["tv"] * 100, 1) if a["tv"] else None,
                          "daily_tv": [round(a["dtv"][d]) for d in chart_dates], "daily_net": [round(a["dnet"][d]) for d in chart_dates],
                          "stocks": stocks})
-    order = {"순유입 증가": 0, "순매도 축소": 1, "감소": 2, "기타": 3}
-    rows_out.sort(key=lambda r: (order[r["state"]], -(r["chg"] or 0)))
+    # 12/25 사용자: 전체 섹터를 상대강도(최근일) 내림차순, 기타는 맨 아래
+    rows_out.sort(key=lambda r: (r["state"] == "기타", r["rs"] is None, -(r["rs"] or 0)))
     meta = {"cols": [[lab, f"{d[4:6]}/{d[6:]}"] for lab, d in cols], "chart_dates": [f"{d[4:6]}/{d[6:]}" for d in chart_dates],
             "frgn_total": round(fr_tot[d0]), "frgn_total_prev": round(fr_tot[iv_dates[n - 1]]) if n else None}
     return rows_out, meta
@@ -332,21 +332,19 @@ def main(data_dir=DEFAULT_DATA, iv_path=IV_DEFAULT):
     summary = market_summary(iv_dates, iv, asof.replace("-", "")) if iv else None
     global IV_TV
     IV_TV = {c: {f"{d[:4]}-{d[4:6]}-{d[6:]}": v[0] for d, v in rows.items()} for c, rows in iv.items()}
-    inflow = {r["sector"] for r in sectors if r["state"] == "순유입 증가"}
-    t_in, t_out = [], []
+    # 12/25 사용자: 순유입 증가 섹터로 나누지 않고 전체 섹터 한 표
+    t_all = []
     for u in univ:
         hit = foreign_signal(u, flows[u["code"]])
         if hit:
-            (t_in if u["sector"] in inflow else t_out).append({**base_item(u, flows[u["code"]]), **hit})
-    for t in (t_in, t_out):
-        t.sort(key=lambda it: (it["sig_date"], it["sig_value_pct"]), reverse=True)
+            t_all.append({**base_item(u, flows[u["code"]]), **hit})
+    t_all.sort(key=lambda it: (it["sig_date"], it["sig_value_pct"]), reverse=True)
     extra_f = [["sig_date", "신호일", ""], ["body", "시가 대비", "%"], ["body_ratio", "몸통", "%몸"],
                ["sig_frgn", "외국인 순매수", "억"], ["sig_mult", "평소 대비", "배"], ["sig_value_pct", "거래대금 대비", "%비"]]
     desc_f = "최근 5거래일 중 하루: 50일선>150일선 · 전일 대비 상승 · 장대양봉(시가 대비 +5%↑, 몸통 60%↑) · 외국인 순매수 10억↑ · 직전 9일 평균(절댓값) 3배↑ · 거래대금 3%↑ · 시총 1,000억↑"
     foreign = {"generated_at": gen, "asof": asof, "summary": summary, "smeta": smeta,
                "indices": [index_block(idx, "kospi"), index_block(idx, "kosdaq")], "sectors": sectors,
-               "tiers": [{"tier": 1, "title": "순유입 증가 섹터 종목", "desc": desc_f, "extra": extra_f, "items": t_in},
-                         {"tier": 2, "title": "그 외 섹터", "desc": "같은 조건 · 섹터가 순유입 증가가 아닌 종목", "extra": extra_f, "items": t_out}]}
+               "tiers": [{"tier": 1, "title": "외국인 대량 순매수 종목 (전체 섹터)", "desc": desc_f, "extra": extra_f, "items": t_all}]}
     write("foreign.json", foreign)
 
     # 골든크로스
@@ -371,11 +369,11 @@ def main(data_dir=DEFAULT_DATA, iv_path=IV_DEFAULT):
     cnt = {}
     for u in univ:
         cnt[u["sector"]] = cnt.get(u["sector"], 0) + 1
-    print(f"[export_signal_pages] 기준 {asof} · 대상 {len(univ)}종목 · 외국인유입 {len(t_in)}+{len(t_out)} · 골든크로스 {len(g)}")
-    print("  순유입 증가 섹터:", [it["name"] for it in t_in], "/ 그 외:", [it["name"] for it in t_out])
+    print(f"[export_signal_pages] 기준 {asof} · 대상 {len(univ)}종목 · 외국인유입 {len(t_all)} · 골든크로스 {len(g)}")
+    print("  외국인유입:", [it["name"] for it in t_all])
     print("  종목수 조선·원전·보안·우주항공:", cnt.get("조선"), cnt.get("원전"), cnt.get("보안"), cnt.get("우주항공"))
     print("  지수:", [(b["label"], "위" if b["above"] else "아래", b["days"]) for b in foreign["indices"]])
-    return {"asof": asof, "foreign": len(t_in) + len(t_out), "golden": len(g)}
+    return {"asof": asof, "foreign": len(t_all), "golden": len(g)}
 
 
 if __name__ == "__main__":

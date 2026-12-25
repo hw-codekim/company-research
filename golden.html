@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="assets/style.css?v=9">
 <link rel="stylesheet" href="assets/kr-charts.css?v=6">
 <link rel="stylesheet" href="assets/daily-page.css?v=5">
-<link rel="stylesheet" href="assets/watchlist.css?v=4">
+<link rel="stylesheet" href="assets/watchlist.css?v=9">
 </head>
-<body data-src="data/golden.json">
+<body data-inline="1" data-src="data/golden.json">
 
 <header class="site-header">
     <div class="header-left">
@@ -23,9 +23,8 @@
 </header>
 
 <div class="container">
-    <p class="kc-note">골든크로스 · 최근 거래일 종가 기준 · <span id="wl-generated-at"></span></p>
+    <p class="kc-note">종목 이름을 누르면 아래에 3개월 차트(초록 20일선 · 주황 50일선 · 회색 150일선)가 펼쳐집니다 · 골든크로스 · 최근 거래일 종가 기준 · <span id="wl-generated-at"></span></p>
     <div id="wl-tables"><p class="placeholder">불러오는 중...</p></div>
-    <h2 class="dp-h">📊 3개월 차트 <span>일봉 · 초록 20일선 · 주황 50일선 · 회색 150일선 · 보라 점선 크로스일 · 노랑 점선 거래량 급증일 · 아래 거래량</span></h2>
     <div id="wl-charts"></div>
     <details class="wl-help">
         <summary>데이터 설명</summary>
@@ -42,6 +41,6 @@
 <button id="scroll-top-btn" class="scroll-top-btn" title="맨 위로">▲ 최상위</button>
 
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
-<script src="assets/watchlist.js?v=7"></script>
+<script src="assets/watchlist.js?v=9"></script>
 </body>
 </html>
