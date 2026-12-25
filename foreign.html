@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>외국인유입 - 기업분석 노트</title>
+<link rel="stylesheet" href="assets/style.css?v=9">
+<link rel="stylesheet" href="assets/kr-charts.css?v=6">
+<link rel="stylesheet" href="assets/daily-page.css?v=5">
+<link rel="stylesheet" href="assets/watchlist.css?v=4">
+</head>
+<body data-src="data/foreign.json">
+
+<header class="site-header">
+    <div class="header-left">
+        <div>
+            <h1>외국인유입</h1>
+            <div class="sub">지수 50일선 · 섹터별 외국인 순매수 비중 변화 · 외국인 대량 순매수 장대양봉 종목</div>
+        </div>
+        <nav class="site-nav" style="display:flex;gap:18px;margin-top:6px"><a href="index.html">기업분석</a><a href="watchlist.html">관심종목</a><a href="entry.html">초입</a><a href="foreign.html">외국인유입</a><a href="golden.html">골든크로스</a></nav>
+    </div>
+</header>
+
+<div class="container">
+    <p class="kc-note">외국인유입 · 최근 거래일 종가 기준 · <span id="wl-generated-at"></span></p>
+    <div id="sig-index"></div>
+    <div id="sig-sectors"></div>
+    <div id="wl-tables"><p class="placeholder">불러오는 중...</p></div>
+    <h2 class="dp-h">📊 3개월 차트 <span>일봉 · 주황 50일선 · 회색 150일선 · 아래 거래량</span></h2>
+    <div id="wl-charts"></div>
+    <details class="wl-help">
+        <summary>데이터 설명</summary>
+        <ul>
+            <li>지수 차트 = 최근 3개월 일봉, 초록 20일선 · 주황 50일선 · 회색 150일선. "50일선 위/아래 N일째" = 종가가 50일선 같은 쪽에 연속으로 있은 거래일 수.</li>
+            <li>섹터 비중 = 섹터 종목들의 외국인 순매수 합 ÷ 같은 기간 코스피+코스닥 전체 거래대금. 최근 5거래일과 직전 5거래일을 비교하고, 당일 = 마지막 거래일 하루 비중(마우스를 올리면 당일 순매수 금액). 시총 1,000억 이상 종목만 합산합니다.</li>
+            <li>상태: 순유입 증가 = 비중이 늘었고 최근 5일 순매수 / 순매도 축소 = 비중이 늘었지만 아직 순매도 / 감소 = 비중이 줄어듦(버튼을 눌러야 보임). 정렬은 상태 순, 같은 상태 안에서 비중 변화가 큰 순.</li>
+            <li>섹터 보정: 조선 = 대분류 조선 + HD한국조선해양 / 원전 = 중분류 원자력 + 한전KPS·한전산업·수산인더스트리·일진파워·비에이치아이 / 보안 = 중분류 정보보안·물리보안 / 우주항공 = 중분류 위성통신 + 한국항공우주·한화에어로스페이스·켄코아에어로스페이스·아스트·하이즈항공·에이치브이엠·그린광학. 나머지는 대분류 그대로입니다.</li>
+            <li>종목 = 최근 5거래일 중 하루에 모두 충족: 50일선 &gt; 150일선, 전일 대비 상승, 장대양봉(시가 대비 종가 +5% 이상, 몸통이 고가-저가의 60% 이상), 외국인 순매수 10억 이상, 직전 최대 9일 외국인 순매수 평균(절댓값)의 3배 이상, 그날 거래대금의 3% 이상. 여러 날 충족하면 마지막 날을 보여줍니다.</li>
+            <li>거래대금은 일별 값이 없어 (고가+저가+종가)/3 × 거래량으로 근사합니다. 외국인 순매수는 최근 10거래일 자료만 있어 "평소 대비"는 최대 9일 평균입니다.</li>
+            <li>매일 15:40 일일 업데이트 뒤 갱신됩니다. 백테스트로 검증하지 않은 관찰용 목록입니다. 매수 추천이 아닙니다.</li>
+        </ul>
+    </details>
+</div>
+
+<button id="scroll-top-btn" class="scroll-top-btn" title="맨 위로">▲ 최상위</button>
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<script src="assets/signals.js?v=2"></script>
+<script src="assets/watchlist.js?v=5"></script>
+</body>
+</html>

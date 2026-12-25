@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>골든크로스 - 기업분석 노트</title>
+<link rel="stylesheet" href="assets/style.css?v=9">
+<link rel="stylesheet" href="assets/kr-charts.css?v=6">
+<link rel="stylesheet" href="assets/daily-page.css?v=5">
+<link rel="stylesheet" href="assets/watchlist.css?v=4">
+</head>
+<body data-src="data/golden.json">
+
+<header class="site-header">
+    <div class="header-left">
+        <div>
+            <h1>골든크로스</h1>
+            <div class="sub">50일선이 150일선을 최근 20거래일 안에 상향 돌파 · 돌파 전후 거래량 급증 종목</div>
+        </div>
+        <nav class="site-nav" style="display:flex;gap:18px;margin-top:6px"><a href="index.html">기업분석</a><a href="watchlist.html">관심종목</a><a href="entry.html">초입</a><a href="foreign.html">외국인유입</a><a href="golden.html">골든크로스</a></nav>
+    </div>
+</header>
+
+<div class="container">
+    <p class="kc-note">골든크로스 · 최근 거래일 종가 기준 · <span id="wl-generated-at"></span></p>
+    <div id="wl-tables"><p class="placeholder">불러오는 중...</p></div>
+    <h2 class="dp-h">📊 3개월 차트 <span>일봉 · 주황 50일선 · 회색 150일선 · 아래 거래량</span></h2>
+    <div id="wl-charts"></div>
+    <details class="wl-help">
+        <summary>데이터 설명</summary>
+        <ul>
+            <li>골든크로스 = 50일선이 150일선을 최근 20거래일 안에 아래에서 위로 돌파했고, 지금도 50일선이 150일선 위. 이동평균은 종가 기준입니다.</li>
+            <li>거래량 급증 = 돌파일 전후 5거래일 안에 거래량이 그 직전 10거래일 평균의 3배 이상인 날. 여러 날이면 배수가 가장 큰 날을 보여줍니다.</li>
+            <li>열: 크로스 = 돌파일, 경과 = 돌파 후 지난 거래일 수, 거래량 = 급증일 거래량 배수, 급증일 등락 = 급증일 전일 대비 등락률, 150일선 대비 = 현재 종가의 150일선 대비 위치.</li>
+            <li>정렬 = 크로스가 최근인 순. 시총 1,000억 이상, 마지막 거래일 데이터가 있는 종목만. 매일 15:40 일일 업데이트 뒤 갱신됩니다.</li>
+            <li>백테스트로 검증하지 않은 관찰용 목록입니다. 매수 추천이 아닙니다.</li>
+        </ul>
+    </details>
+</div>
+
+<button id="scroll-top-btn" class="scroll-top-btn" title="맨 위로">▲ 최상위</button>
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<script src="assets/watchlist.js?v=5"></script>
+</body>
+</html>
