@@ -61,17 +61,17 @@
         const row = r => `<tr class="sig-${STATE[r.state] || "etc"}" data-sec="${r.sector}">
             <td class="sec-name">${r.stocks.length ? "▸ " : ""}${r.sector}</td><td><span class="sig-state ${STATE[r.state] || "etc"}">${r.state}</span></td>
             <td>${r.n || "-"}</td><td>${r.cap ? cap(r.cap) : "-"}</td>
-            <td class="${cls(r.rs)}">${p2(r.rs, 1)}</td>
+            ${[0, 1, 2].map(k => { const v = (r.rs3 || [r.rs])[k]; return `<td class="${k === 0 ? "b " : ""}${cls(v)}">${p2(v, 1)}</td>`; }).join("")}
             <td class="b ${cls(r.chg)}">${r.chg == null ? "-" : `${r.chg > 0 ? "+" : ""}${r.chg.toFixed(2)}%p`}</td>
             ${m.cols.map(([lab]) => `<td${lab === "D" ? ' class="b"' : ""}>${r.sh[lab] == null ? "-" : r.sh[lab].toFixed(2) + "%"}</td>`).join("")}
             <td>${jo(r.fv)}</td><td class="${cls(r.net)}">${eok(r.net)}</td></tr>
-            <tr class="sig-stocks" data-for="${r.sector}" hidden><td colspan="${8 + m.cols.length}">${stockList(r)}</td></tr>`;
+            <tr class="sig-stocks" data-for="${r.sector}" hidden><td colspan="${10 + m.cols.length}">${stockList(r)}</td></tr>`;
         const total = data.sectors.reduce((a, r) => a + (r.sh.D || 0), 0);
-        box.innerHTML = `<h2 class="dp-h">🌏 섹터별 상대강도·외국인 거래대금 비중 (${m.cols[0][1]}) <span>외국인 거래대금(매수+매도)/2 = 100% · 비중 변화 = D − D-1 · 상대강도 = 당일 섹터 시총 등락 − 지수 등락(코스피 ${p2(ir.kospi, 1)}, 코스닥 ${p2(ir.kosdaq, 1)}) · 전체 섹터 상대강도 높은 순 · 섹터 이름을 누르면 종목</span></h2>
-            <div class="dp-wrap"><table class="dp-table sig-sec-table"><thead><tr><th>섹터</th><th>상태</th><th>종목수</th><th>시총합계</th><th>상대강도</th><th>비중 변화</th>
+        box.innerHTML = `<h2 class="dp-h">🌏 섹터별 상대강도·외국인 거래대금 비중 (${m.cols[0][1]}) <span>외국인 거래대금(매수+매도)/2 = 100% · 비중 변화 = D − D-1 · 상대강도 = 그날 섹터 시총 등락 − 지수 등락(D 코스피 ${p2(ir.kospi, 1)}, 코스닥 ${p2(ir.kosdaq, 1)}) · 전체 섹터 상대강도 높은 순 · 섹터 이름을 누르면 종목</span></h2>
+            <div class="dp-wrap"><table class="dp-table sig-sec-table"><thead><tr><th>섹터</th><th>상태</th><th>종목수</th><th>시총합계</th>${["D", "D-1", "D-2"].map((lab, k) => `<th>상대강도 ${lab}<br><span class="sm">${(m.rs_dates || [])[k] || ""}</span></th>`).join("")}<th>비중 변화</th>
             ${m.cols.map(([lab, d]) => `<th>${lab}<br><span class="sm">${d}</span></th>`).join("")}<th>외국인 거래대금<br><span class="sm">D</span></th><th>외국인 순매수<br><span class="sm">D</span></th></tr></thead>
             <tbody>${data.sectors.map(row).join("")}</tbody></table></div>
-            <p class="small sig-note">D 비중 합계 ${total.toFixed(2)}% (반올림 차이). 상태: 순유입 증가 = 비중 증가 + D 외국인 순매수 / 순매도 축소 = 비중 증가 + D 순매도 / 감소 = 비중 감소. 정렬 = 상대강도 높은 순. 1주전 = D-5, 1M = D-21, 3M = D-63 거래일.</p>
+            <p class="small sig-note">D 비중 합계 ${total.toFixed(2)}% (반올림 차이). 상태: 순유입 증가 = 비중 증가 + D 외국인 순매수 / 순매도 축소 = 비중 증가 + D 순매도 / 감소 = 비중 감소. 정렬 = 상대강도 D 높은 순. 상대강도 D-1·D-2 = 그 전 거래일들의 같은 계산(3일 연속 플러스면 꾸준히 지수보다 강한 섹터). 1주전 = D-5, 1M = D-21, 3M = D-63 거래일.</p>
             <h2 class="dp-h">📊 섹터별 거래대금·외국인 순매수 <span>최근 10거래일 · 위 = 외국인 순매수(빨강 매수·파랑 매도) · 아래 = 섹터 거래대금 · 상대강도 높은 순</span></h2>
             <div class="kc-grid wl-grid" id="sig-sec-charts">${data.sectors.filter(r => r.state !== "기타").map(r => `
                 <div class="kc-card sig-sc-card" id="sig-sc-${r.sector}"><div class="sig-sc-head"><b>${r.sector}</b> <span class="sig-state ${STATE[r.state] || "etc"}">${r.state}</span>

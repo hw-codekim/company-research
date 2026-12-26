@@ -247,19 +247,23 @@ def sector_table(univ, iv_dates, iv, asof, idx_ret=None):
         else:
             state = ("순유입 증가" if a["net"] > 0 else "순매도 축소") if (chg or 0) > 0 else "감소"
         members = sorted(by_sec.get(sec, []), key=lambda u: -(u["s"].get("cap") or 0))
-        # 지수 대비 상대강도(당일, 12/25 사용자): 섹터 시총 등락률 − 같은 비중의 지수 등락률(종목마다 자기 시장 코스피/코스닥)
-        cap0 = sret = iret = 0.0
-        for u in members:
-            c = u["p"]["close"]
-            if len(c) < 2 or not c[-2]:
-                continue
-            r = c[-1] / c[-2] - 1
-            w = (u["s"].get("cap") or 0) / (1 + r)      # 전일 시총
-            cap0 += w; sret += w * r
-            iret += w * (idx_ret or {}).get("kosdaq" if u["s"].get("market") == "KOSDAQ" else "kospi", 0)
-        sec_r = round(sret / cap0 * 100, 2) if cap0 else None
-        bench = round(iret / cap0 * 100, 2) if cap0 else None
-        rs = round(sec_r - bench, 2) if cap0 else None
+        # 지수 대비 상대강도(12/25 사용자, 12/26 D·D-1·D-2): 섹터 시총 등락률 − 같은 비중의 지수 등락률(종목마다 자기 시장 코스피/코스닥)
+        rs3, secr3, bench3 = [], [], []
+        for k, ir in enumerate(idx_ret or [{}]):
+            cap0 = sret = iret = 0.0
+            for u in members:
+                c = u["p"]["close"]
+                if len(c) < k + 2 or not c[-2 - k] or not c[-1]:
+                    continue
+                r = c[-1 - k] / c[-2 - k] - 1
+                w = (u["s"].get("cap") or 0) * c[-2 - k] / c[-1]      # 그날의 전일 시총
+                cap0 += w; sret += w * r
+                iret += w * ir.get("kosdaq" if u["s"].get("market") == "KOSDAQ" else "kospi", 0)
+            sec_r = round(sret / cap0 * 100, 2) if cap0 else None
+            bench = round(iret / cap0 * 100, 2) if cap0 else None
+            secr3.append(sec_r); bench3.append(bench)
+            rs3.append(round(sec_r - bench, 2) if cap0 else None)
+        rs, sec_r, bench = rs3[0], secr3[0], bench3[0]
         stocks = []
         for u in members:
             v = (iv.get(u["code"]) or {}).get(d0)
@@ -271,7 +275,7 @@ def sector_table(univ, iv_dates, iv, asof, idx_ret=None):
                            "fpct": round((v[1] + v[2]) / 2 / v[0] * 100, 1) if v and v[0] else None,
                            "net": round(v[1] - v[2]) if v else None})
         rows_out.append({"sector": sec, "state": state, "n": len(members), "cap": round(sum(u["s"].get("cap") or 0 for u in members)),
-                         "chg": chg, "sh": sh, "rs": rs, "sec_r": sec_r, "bench": bench, "fv": round(a["fv"][d0]), "net": round(a["net"]),
+                         "chg": chg, "sh": sh, "rs": rs, "rs3": rs3, "sec_r": sec_r, "bench": bench, "fv": round(a["fv"][d0]), "net": round(a["net"]),
                          "fpct": round(a["fv"][d0] / a["tv"] * 100, 1) if a["tv"] else None,
                          "daily_tv": [round(a["dtv"][d]) for d in chart_dates], "daily_net": [round(a["dnet"][d]) for d in chart_dates],
                          "stocks": stocks})
@@ -325,10 +329,13 @@ def main(data_dir=DEFAULT_DATA, iv_path=IV_DEFAULT):
 
     # 외국인유입
     iv_dates, iv = load_iv(iv_path)
-    idx_ret = {k: idx[k]["chart"][-1]["close"] / idx[k]["chart"][-2]["close"] - 1 for k in ("kospi", "kosdaq")}
+    ch = {k: idx[k]["chart"] for k in ("kospi", "kosdaq")}
+    idx_ret = [{k: ch[k][-1 - j]["close"] / ch[k][-2 - j]["close"] - 1 for k in ch} for j in range(3)]     # D, D-1, D-2
     sectors, smeta = sector_table(univ, iv_dates, iv, asof, idx_ret)
     if smeta:
-        smeta["idx_ret"] = {k: round(v * 100, 2) for k, v in idx_ret.items()}
+        smeta["idx_ret"] = {k: round(v * 100, 2) for k, v in idx_ret[0].items()}
+        smeta["idx_ret3"] = [{k: round(v * 100, 2) for k, v in d.items()} for d in idx_ret]
+        smeta["rs_dates"] = [ch["kospi"][-1 - j]["date"][5:].replace("-", "/") for j in range(3)]
     summary = market_summary(iv_dates, iv, asof.replace("-", "")) if iv else None
     global IV_TV
     IV_TV = {c: {f"{d[:4]}-{d[4:6]}-{d[6:]}": v[0] for d, v in rows.items()} for c, rows in iv.items()}
