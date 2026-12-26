@@ -263,7 +263,7 @@ function pvRankHtml() {
         <h3 class="pv-h">1~${R.top_n}등 <span class="pv-off">${PV.asof} 종가 · 매일 15:40 갱신 · 피벗 > 수익률 > 수급 > 섹터 안 시총 증가율 > 27E 영업이익 YoY > 이벤트</span></h3>
         <div class="pv-sub">점수 = 피벗 ${W.pivot}(기준선 0~+5% 위 최고·−5~0% 임박·+5~15% 절반 + 깨짐 가격이 가까울수록) + 수익률 ${W.price}(1년 고점 근접 + 1개월 수익률) + 수급 ${W.flow}(외국인 20일 순매수 ÷ 시총)
         + 섹터 안 시총 증가율 ${W.capg}(60거래일, 같은 섹터 안 순위) + 27E 영업이익 YoY ${W.op}(흑자전환 만점) + 이벤트 ${W.ev_stock + W.ev_sector + W.ev_rev}(30일 안 실적·IR ${W.ev_stock}·주총 ${W.ev_stock / 2}, 섹터 행사 ${W.ev_sector}, 컨센 8주 +3%↑ ${W.ev_rev}).
-        12/27 백테스트(2025-04~2026-12)로 각 항목 계산을 두 해 모두 통한 쪽으로 바꿈 — '기록' 탭. 점수에 마우스를 올리면 항목별 점수.
+        12/27 백테스트(2025-04~2026-12)로 각 항목 계산을 두 해 모두 통한 쪽으로 바꿈 — '시뮬레이션' 탭. 점수에 마우스를 올리면 항목별 점수.
         <b style="color:#C0392B">깨짐</b> = 패턴이 깨지는 가격(종가 이탈 시 손절, 기준선 −12% 넘지 않게). 노란 줄 = 깨짐까지 4% 안. 외국인·기관 단위 억원. 백테스트로 검증하지 않은 관찰용 점수.</div>
         <div class="pv-wrap rk-wrap"><table class="pv-table rk-table"><thead><tr>
             <th>순위</th><th>변화</th><th>종목</th><th>섹터<br><span class="pv-off">수급순위</span></th><th>점수</th><th>피벗 · 수익률 · 수급</th><th>종가</th>
@@ -321,7 +321,7 @@ async function pvRecord() {
         <td>${x.prev_rank ?? "-"} → ${x.rank ?? "150밖"}</td><td>${pvNum(x.close)}</td>
         <td class="l">${x.type === "편출" ? pvEsc(x.why) : `점수 ${x.score}`}</td><td>${x.in_d ? pvMD(x.in_d) : ""}</td>${x.type === "편출" ? cell(x.ret_stay) : "<td></td>"}</tr>`).join("");
     box.innerHTML = `
-        <h3 class="pv-h">기록 <span class="pv-off">${R.from} ~ ${R.to} · ${R.n_days}거래일 · 갱신 ${R.generated_at}</span></h3>
+        <h3 class="pv-h">시뮬레이션 <span class="pv-off">${R.from} ~ ${R.to} · ${R.n_days}거래일 · 갱신 ${R.generated_at}</span></h3>
         <div class="pv-rule"><b>원칙</b> 순위가 높을수록 오를 확률이 높아야 한다 → 아래 성적표가 위에서 아래로 상승 확률이 줄어드는지 매일 확인, 어긋나면 배점을 고친다.<br>
             <b>순위 순서</b> (상승 확률이 1~5 ≥ 6~10 ≥ 11~20 ≥ 21~30 ≥ 31~150인가) ${mono}<br>
             <b>순위상관</b> 날마다 순위와 이후 수익률의 순위상관 평균(+면 높은 순위가 더 오름) ${ic || "-"}<br>
@@ -366,7 +366,7 @@ async function pvInit() {
         <b>돌파 고점 대비</b> 지금 종가 ÷ 돌파 기준선 − 1. <span class="pv-buy">0~+${r.buy_zone}%</span> = 매수 고려 구간(사용자 기준) · <b>박스 돌파 임박</b> 오늘까지 포함한 박스(최소 ${r.base_min}봉·폭 ${r.base_width}% 이내, 가장 긴 구간)를 아직 안 뚫었고 종가가 박스 고점의 −${r.near_pct}% 이내 + 50일선 위 (주황 음영·점선)<br>
         <b>선정</b> 1순위·대안 = Claude 의견(12/26). 매출 YoY = 최근 분기·최근 4분기 합(연결 우선), ${PV.y1}E 영업이익·PER = 컨센서스. 백테스트로 검증하지 않은 관찰용이며 매수 추천이 아닙니다.`;
     // 12/26 사용자: '베이스 돌파'·'패턴 차트' 두 탭, 둘 다 차트(돌파 + 임박), 섹터 목록은 접어 두고 누르면 펼침
-    document.getElementById("pv-jump").innerHTML = `<button class="pv-tab on" data-tab="final">최종 후보 6</button><button class="pv-tab" data-tab="base">베이스 돌파</button><button class="pv-tab" data-tab="conv">패턴 차트 (쐐기·삼각·깃발)</button><button class="pv-tab" data-tab="rank">1~30등</button><button class="pv-tab" data-tab="record">기록</button>`
+    document.getElementById("pv-jump").innerHTML = `<button class="pv-tab on" data-tab="final">최종 후보 6</button><button class="pv-tab" data-tab="base">베이스 돌파</button><button class="pv-tab" data-tab="conv">패턴 차트 (쐐기·삼각·깃발)</button><button class="pv-tab" data-tab="rank">1~30등</button><button class="pv-tab" data-tab="record">시뮬레이션</button>`
         + `<label class="pv-filter"><input type="checkbox" id="pv-only"> 목록에서 매수 고려·임박만 보기</label>`;
     const grid = (xs, mode) => xs.length ? `<div class="kc-grid pv-cards">${xs.map(it => pvCard(it, mode)).join("")}</div>` : '<p class="pv-off">없음</p>';
     const head = (t, n, d) => `<h3 class="pv-h">${t} <span class="pv-off">${n}종목</span></h3>${d ? `<div class="pv-sub">${d}</div>` : ""}`;
@@ -413,7 +413,7 @@ async function pvInit() {
         document.getElementById("pv-tab-conv").hidden = btn.dataset.tab !== "conv";
         document.getElementById("pv-tab-rank").hidden = btn.dataset.tab !== "rank";
         document.getElementById("pv-tab-record").hidden = btn.dataset.tab !== "record";
-        if (btn.dataset.tab === "record") pvRecord().catch(e => { document.getElementById("pv-tab-record").innerHTML = `<p class="placeholder">기록 불러오기 실패: ${pvEsc(e.message)}</p>`; });
+        if (btn.dataset.tab === "record") pvRecord().catch(e => { document.getElementById("pv-tab-record").innerHTML = `<p class="placeholder">시뮬레이션 불러오기 실패: ${pvEsc(e.message)}</p>`; });
         history.replaceState(null, "", "#" + btn.dataset.tab);
     });
     const t0 = location.hash.slice(1);                    // 주소 #rank 로 바로 열기
