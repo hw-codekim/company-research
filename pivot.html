@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>27년 후보 - 기업분석 노트</title>
+<link rel="stylesheet" href="assets/style.css?v=9">
+<link rel="stylesheet" href="assets/kr-charts.css?v=6">
+<style>
+.pv-rule { background:#fff; border:1px solid #D7E0EC; border-radius:4px; padding:10px 14px; font-size:0.8rem; color:#555; line-height:1.6; margin:0 0 18px; }
+.pv-rule b { color:#14315C; }
+.pv-sec { margin:0 0 34px; scroll-margin-top:90px; }
+.pv-sec h3 { font-size:1rem; color:#14315C; margin:0 0 4px; }
+.pv-sec .pv-sub { font-size:0.78rem; color:#888; margin:0 0 10px; }
+.pv-wrap { overflow-x:auto; background:#fff; border:1px solid #D7E0EC; border-radius:4px; }
+.pv-table { border-collapse:collapse; width:100%; font-size:0.78rem; min-width:1080px; }
+.pv-table th, .pv-table td { border-bottom:1px solid #EEF1F6; padding:6px 8px; text-align:right; white-space:nowrap; }
+.pv-table th { background:#F3F6FA; color:#14315C; text-align:center; position:sticky; top:0; }
+.pv-table td.l { text-align:left; white-space:normal; }
+.pv-table td.nm { text-align:left; font-weight:600; }
+.pv-table td.nm a { color:#14213D; cursor:pointer; text-decoration:none; }
+.pv-table td.nm a:hover { text-decoration:underline; }
+.pv-table tr.pick td { background:#FFFBEA; }
+.pv-badge { display:inline-block; font-size:0.66rem; border-radius:3px; padding:0 5px; margin-left:4px; font-weight:700; }
+.pv-badge.p1 { background:#14315C; color:#fff; } .pv-badge.p2 { background:#DDE6F3; color:#14315C; }
+.pv-pat { color:#7B4FB6; } .pv-pat.bot { color:#C0392B; font-weight:600; } .pv-off { color:#999; }
+.pv-hold { color:#1E8449; font-weight:600; } .pv-fail { color:#999; }
+.up { color:#D9534F; } .down { color:#3B6FB6; }
+.pv-inline td { background:#FAFBFD; padding:8px; }
+.pv-inline .kc-chart { height:320px; }
+.pv-cards { margin:0 0 12px; }
+.pv-cards .kc-chart { height:300px; }
+.kc-card .pv-note { font-size:0.7rem; color:#7a869a; margin-bottom:4px; white-space:normal; }
+.pv-jump { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 16px; }
+.pv-jump a { font-size:0.8rem; color:#14315C; background:#fff; border:1px solid #D7E0EC; border-radius:12px; padding:3px 10px; text-decoration:none; }
+@media (max-width:700px){ .site-header { position: static; padding: 12px 14px; } .site-nav { max-width:100%; overflow-x:auto; scrollbar-width:none; } .site-nav a { flex:0 0 auto; } }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+    <div class="header-left">
+        <div>
+            <h1>27년 후보</h1>
+            <div class="sub">섹터당 1종목 · 내러티브 + 매출 증가 + 시총 · 피벗(베이스 돌파) 자리</div>
+        </div>
+        <nav class="site-nav" style="display:flex;gap:18px;margin-top:6px"><a href="index.html">기업분석</a><a href="watchlist.html">관심종목</a><a href="entry.html">초입</a><a href="foreign.html">외국인유입</a><a href="golden.html">골든크로스</a><a href="allcharts.html">모든차트</a><a href="pivot.html">27년후보</a><a href="events.html">일정</a></nav>
+    </div>
+</header>
+
+<div class="container">
+    <div class="pv-rule" id="pv-rule">불러오는 중...</div>
+    <div class="pv-jump" id="pv-jump"></div>
+    <div id="pv-body"></div>
+</div>
+
+<button id="scroll-top-btn" class="scroll-top-btn" title="맨 위로">▲ 최상위</button>
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<script src="assets/pivot.js?v=1"></script>
+</body>
+</html>
