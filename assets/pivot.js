@@ -1,4 +1,4 @@
-// 27년 후보(pivot.html, 2026-12-26): data/pivot.json + data/pivot/{code}.json — 탭 '베이스 돌파'(매수 고려·임박 차트 + 접힌 섹터 목록) · '패턴 차트'(수렴 패턴 돌파·임박 차트) · '최종 후보 6'(12/26, 매수 기준·차트 깨짐 선)
+// 27년 후보(pivot.html, 2026-12-26): 탭 '1~30등'(12/26, 수급+주가+피벗 점수 순위·수익률 표·30개 차트, data/pivot.json rank) · data/pivot.json + data/pivot/{code}.json — 탭 '베이스 돌파'(매수 고려·임박 차트 + 접힌 섹터 목록) · '패턴 차트'(수렴 패턴 돌파·임박 차트) · '최종 후보 6'(12/26, 매수 기준·차트 깨짐 선)
 const pvEsc = s => String(s ?? "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
 const pvPct = (v, d = 1) => v == null ? "-" : (v > 0 ? "+" : "") + v.toFixed(d) + "%";
 const pvCls = v => v > 0 ? "up" : v < 0 ? "down" : "";
@@ -32,6 +32,20 @@ function pvDraw(el, it, mode) {          // mode: base = 박스만 · conv = 추
         lines.push([{ coord: [c.d[si], L.u0], lineStyle: st, label: { show: false } }, { coord: [c.d[ei], at(L.u0, L.u1)] }]);
         lines.push([{ coord: [c.d[si], L.l0], lineStyle: st, label: { show: false } }, { coord: [c.d[ei], at(L.l0, L.l1)] }]);
         if (cv.date && idx(cv.date) >= 0) lines.push({ xAxis: c.d[idx(cv.date)], lineStyle: { color: "#F08C00", type: "solid", width: 0.8, opacity: 0.6 }, label: { show: false } });
+    }
+    const fg = it.flag;                                   // 상승 깃발(12/26, D:/차트분석/플래그패턴): 깃대 + 평행 하락 두 선
+    if (fg && showC && idx(fg.fstart) >= 0) {
+        const si = idx(fg.fstart), L = fg.lines, ei = Math.min(si + L.x_end, c.d.length - 1);
+        const at = (y0, y1) => y0 + (y1 - y0) / L.x_end * (ei - si);
+        const st = { color: "#2E86C1", width: 2 };
+        lines.push([{ coord: [c.d[si], L.u0], lineStyle: st, label: { show: false } }, { coord: [c.d[ei], at(L.u0, L.u1)] }]);
+        lines.push([{ coord: [c.d[si], L.l0], lineStyle: st, label: { show: false } }, { coord: [c.d[ei], at(L.l0, L.l1)] }]);
+        if (idx(fg.start) >= 0) lines.push([{ coord: [c.d[idx(fg.start)], fg.pole_low], lineStyle: { color: "#2E86C1", width: 1, opacity: 0.7 }, label: { show: false } }, { coord: [c.d[si], fg.pole_high] }]);
+        if (fg.date && idx(fg.date) >= 0) lines.push({ xAxis: c.d[idx(fg.date)], lineStyle: { color: "#2E86C1", type: "solid", width: 0.8, opacity: 0.6 }, label: { show: false } });
+    }
+    if (mode === "rank") {                                // 1~30등: 매수 기준(초록)·패턴 깨짐(빨강) 실선
+        if (it.buy) lines.push({ yAxis: it.buy, lineStyle: { color: "#1E8449", type: "solid", width: 1.6 }, label: { show: true, position: "insideStartTop", fontSize: 10, color: "#1E8449", formatter: "기준 " + pvNum(it.buy) } });
+        lines.push({ yAxis: it.stop, lineStyle: { color: "#C0392B", type: "solid", width: 1.6 }, label: { show: true, position: "insideStartBottom", fontSize: 10, color: "#C0392B", formatter: "깨짐 " + pvNum(it.stop) } });
     }
     const nb = it.near;                                   // 돌파 임박 박스(12/26)
     if (nb && showB && idx(nb.start) >= 0) {
@@ -79,11 +93,16 @@ function pvPattern(it, mode) {
     if (it.near && B) { const nb = it.near;
         out.push(`<span class="pv-near">박스 돌파 임박${nb.bottom ? "(바닥)" : ""}</span> <span class="pv-off">(박스 ${nb.bars}봉 ${nb.width}%, 최근 10봉 폭 ${nb.tight}%, 거래량 ${nb.vdry ?? "-"}배)</span>`); }
     if (it.conv && mode !== "base") out.push(pvConv(it.conv));
+    if (it.flag && mode !== "base") out.push(pvFlag(it.flag));
     return out.join("<br>") || '<span class="pv-off">-</span>';
 }
 function pvConv(v) {
     const tag = v.state === "돌파" ? `돌파 ${pvMD(v.date)}` : `임박 (위 선까지 +${v.dist}%)`;
     return `<span class="pv-conv">${v.kind} ${tag}</span> <span class="pv-off">(${v.bars}봉, 수렴 ${v.prog}%, 거래량 ${v.vdec}배${v.vol ? `, 돌파일 ${v.vol}배` : ""})</span>`;
+}
+function pvFlag(f) {
+    const tag = f.state === "돌파" ? `돌파 ${pvMD(f.date)}` : `진행 (위 선까지 +${f.dist}%)`;
+    return `<span class="pv-flag">상승 깃발 ${tag}</span> <span class="pv-off">(깃대 +${f.pole}% ${f.pole_bars}봉, 깃발 ${f.bars}봉, 되돌림 ${f.retr}%, 거래량 ${f.vratio}배${f.vol ? `, 돌파일 ${f.vol}배` : ""})</span>`;
 }
 function pvState(it) {
     if (it.base) return `${pvNum(it.base.high)} <span class="${it.base.hold ? "pv-hold" : "pv-fail"}">${it.base.hold ? "유지" : "되밀림"} ${pvPct(it.base.since)}</span>`;
@@ -128,9 +147,12 @@ function pvComment(it) {
         out.push(v.state === "돌파" ? `${pvMD(v.date)} 위 선(${pvNum(v.level)})을 거래량 ${v.vol}배로 돌파, 지금도 위 선 위.`
                                    : `아직 돌파 전 — 오늘 위 선 ${pvNum(v.upper_now)}(종가 대비 +${v.dist}%). 거래량을 동반해 위 선 위로 마감하면 돌파.`);
     }
+    if (it.flag) { const f = it.flag;
+        out.push(`${pvMD(f.start)}부터 ${f.pole_bars}봉 깃대 +${f.pole}% 뒤 ${pvMD(f.fstart)}부터 ${f.bars}봉 <b>상승 깃발</b>(파랑 실선, 되돌림 ${f.retr}% — 50% 넘으면 실패, 거래량 깃대의 ${f.vratio}배).`);
+        out.push(f.state === "돌파" ? `${pvMD(f.date)} 위 선(${pvNum(f.level)})을 거래량 ${f.vol}배로 돌파, 지금도 위.` : `아직 돌파 전 — 위 선 ${pvNum(f.upper_now)}(+${f.dist}%), 깃대 50% 되돌림 ${pvNum(f.half)}.`); }
     if (it.near) { const nb = it.near;
         out.push(`${pvMD(nb.start)}~오늘 <b>${nb.bars}봉 박스</b>(폭 ${nb.width}%, 주황 음영)를 아직 안 뚫음 — 종가가 박스 고점 ${pvNum(nb.high)}의 <span class="pv-near">${pvPct(nb.gap)}</span>. 최근 10봉 폭 ${nb.tight}%, 최근 10일 거래량은 이전 50일 평균의 ${nb.vdry ?? "-"}배${nb.vdry != null && nb.vdry < 1 ? "(줄어드는 중)" : ""}.`); }
-    if (!it.base && !it.candle && !it.conv && !it.near) out.push(`최근 ${PV.rule.lookback}거래일 안에 베이스 돌파·바닥 장대양봉 없음.`);
+    if (!it.base && !it.candle && !it.conv && !it.near && !it.flag) out.push(`최근 ${PV.rule.lookback}거래일 안에 베이스 돌파·바닥 장대양봉 없음.`);
     out.push(`50일선 ${pvPct(it.gap50, 0)} 이격${m50dir ? `, 50일선 ${m50dir}` : ""} · 150일선 ${it.above150 == null ? "-" : it.above150 ? "위" : "아래"} · 1년 고점 대비 ${pvPct(it.from_hi, 0)}.`);
     if (it.base && it.base.hold) out.push(`<span class="pv-off">관찰 기준: 종가가 기준선 ${pvNum(it.base.high)} 아래로 내려오면 돌파 실패로 봄.</span>`);
     return out.map(x => `<li>${x}</li>`).join("");
@@ -196,6 +218,60 @@ async function pvToggle(a, code, mode) {
     pvDraw(row.querySelector(".kc-chart"), PV.byCode[code], mode || undefined);
 }
 
+// ── 1~30등(12/26 사용자) ─ 섹터 외국인·기관 수급 + 주가 상승 + 의미 있는 피벗 점수 순, 매일 갱신 · 패턴 깨짐(빨강) 종가 이탈 = 손절
+const pvRet = v => v == null ? '<td class="rt">-</td>' : `<td class="rt" style="background:${v > 0 ? `rgba(217,83,79,${Math.min(Math.abs(v) / 12, 1) * 0.45})` : `rgba(59,111,182,${Math.min(Math.abs(v) / 12, 1) * 0.45})`}">${pvPct(v)}</td>`;
+const pvEok = v => v == null ? "-" : `<span class="${pvCls(v)}">${v > 0 ? "+" : ""}${Math.round(v).toLocaleString("ko-KR")}</span>`;
+function pvMove(r) {
+    if (r.prev == null) return '<span class="rk-new">NEW</span>';
+    const d = r.prev - r.rank;
+    return d > 0 ? `<span class="up">▲${d}</span>` : d < 0 ? `<span class="down">▼${-d}</span>` : '<span class="pv-off">-</span>';
+}
+function pvRankHtml() {
+    const R = PV.rank; if (!R) return '<section id="pv-tab-rank" hidden><p class="pv-off">순위 데이터 없음</p></section>';
+    const days = R.days.map(pvMD), k = R.kospi, W = R.weights;
+    const rows = R.top.map(r => ({ ...r, it: PV.byCode[r.code] }));
+    const avg = key => { const xs = rows.map(r => r.it.ret[key]).filter(v => v != null); return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null; };
+    const pill = (on, t) => `<span class="rk-pill${on ? " on" : ""}">${t}</span>`;
+    const tr = rows.map(({ it, ...r }) => {
+        const f = r.flow || {}, near = it.stop_dist > -4;
+        return `<tr data-code="${it.code}" class="${near ? "rk-warn" : ""}">
+            <td class="rk-no">${r.rank}</td><td>${pvMove(r)}</td>
+            <td class="nm rk-nm"><a onclick="pvJump('${it.code}')">${pvEsc(it.name)}</a></td>
+            <td class="l rk-sec">${pvEsc(it.sector)}<span class="pv-off"> ${r.sec_rank}/${PV.sectors.length}</span></td>
+            <td class="rk-sc"><b>${r.score.toFixed(1)}</b></td>
+            <td class="rk-pl">${pill(r.pillars[0], "수급 " + r.parts.flow.toFixed(0))}${pill(r.pillars[1], "주가 " + r.parts.price.toFixed(0))}${pill(r.pillars[2], "피벗 " + r.parts.pivot)}</td>
+            <td>${pvNum(it.close)}</td>
+            ${pvRet(it.ret.d0)}${pvRet(it.ret.d1)}${pvRet(it.ret.d2)}${pvRet(it.ret.d3)}${pvRet(it.ret.w1)}${pvRet(it.ret.m1)}${pvRet(r.ret_in)}
+            <td>${pvEok(f.f5)}</td><td>${pvEok(f.f20)}</td><td>${pvEok(f.o5)}</td><td>${pvEok(f.o20)}</td><td>${f.streak ?? "-"}</td>
+            <td class="l rk-pat">${pvEsc(it.pattern)}</td>
+            <td>${it.buy ? `${pvNum(it.buy)} <span class="pv-off">${pvPct(it.buy_dist)}</span>` : "-"}</td>
+            <td class="rk-stop">${pvNum(it.stop)} <b>${pvPct(it.stop_dist)}</b></td></tr>`;
+    }).join("");
+    const kr = v => `<td class="rt">${pvPct(v)}</td>`;
+    const dropped = (R.dropped || []).map(x => `<li><b>${pvEsc(x.name)}</b> ${x.prev}위 → ${x.rank ? x.rank + "위" : "대상 밖"} <span class="pv-off">(${x.why || "-"}, 오늘 ${pvPct(x.ret_d0)})</span></li>`).join("");
+    const cards = rows.map(({ it, ...r }) => `<div class="kc-card" id="rk-${it.code}"><div class="kc-card-label"><div class="kc-card-left"><span class="kc-card-name">${r.rank}. ${pvEsc(it.name)} ${pvMove(r)}</span>
+        <span class="kc-card-mktcap">${it.code} · ${pvEsc(it.sector)}</span></div><span class="kc-card-mktcap">점수 ${r.score.toFixed(1)} · 시총 ${pvCap(it.cap)}</span></div>
+        <div class="kc-card-price">${pvNum(it.close)}원 · 오늘 <span class="${pvCls(it.ret.d0)}">${pvPct(it.ret.d0)}</span> · 1M <span class="${pvCls(it.ret.m1)}">${pvPct(it.ret.m1)}</span> · <span class="pv-buy">${pvEsc(it.pattern)}</span></div>
+        <div class="pv-note">외국인 20일 ${pvEok((r.flow || {}).f20)}억 · 기관 20일 ${pvEok((r.flow || {}).o20)}억 · <b style="color:#C0392B">깨짐 ${pvNum(it.stop)} (${pvPct(it.stop_dist)})</b> ${pvEsc(it.stop_note)}</div>
+        <div class="kc-chart" data-code="${it.code}" data-mode="rank"></div></div>`).join("");
+    return `<section id="pv-tab-rank" hidden>
+        <h3 class="pv-h">1~${R.top_n}등 <span class="pv-off">${PV.asof} 종가 · 매일 15:40 갱신 · 섹터 외국인·기관 수급 + 주가 상승 + 의미 있는 피벗</span></h3>
+        <div class="pv-sub">점수 = 수급 ${W.flow_stock + W.flow_sector + W.flow_accel}(종목 ${W.flow_stock}: 20일 외국인·기관 중 큰 쪽 ÷ 시총, 섹터 ${W.flow_sector}, 5일 가속 ${W.flow_accel}) + 주가 ${W.px_m1 + W.px_w1 + W.px_trend + W.px_high}(1M·1W·50일선·1년 고점) + 피벗 35(돌파 유지 0~+5% 최고) + 셋 동시 +${W.bonus} − 과열·느슨한 패턴.
+        <b style="color:#C0392B">깨짐</b> = 패턴이 깨지는 가격(종가 이탈 시 손절, 기준선 −12% 넘지 않게). 노란 줄 = 깨짐까지 4% 안. 외국인·기관 단위 억원. 백테스트로 검증하지 않은 관찰용 점수.</div>
+        <div class="pv-wrap rk-wrap"><table class="pv-table rk-table"><thead><tr>
+            <th>순위</th><th>변화</th><th>종목</th><th>섹터<br><span class="pv-off">수급순위</span></th><th>점수</th><th>수급 · 주가 · 피벗</th><th>종가</th>
+            <th>D<br><span class="pv-off">${days[5] || ""}</span></th><th>D-1<br><span class="pv-off">${days[4] || ""}</span></th><th>D-2<br><span class="pv-off">${days[3] || ""}</span></th><th>D-3<br><span class="pv-off">${days[2] || ""}</span></th>
+            <th>1W</th><th>1M</th><th>편입 후</th><th>외국인<br>5일</th><th>외국인<br>20일</th><th>기관<br>5일</th><th>기관<br>20일</th><th>연속<br>순매수</th>
+            <th>피벗 패턴</th><th>기준선<br><span class="pv-off">대비</span></th><th>깨짐 가격<br><span class="pv-off">거리</span></th></tr></thead>
+            <tbody>${tr}
+            <tr class="rk-sum"><td colspan="7" class="l"><b>${R.top_n}종목 평균</b></td>${pvRet(avg("d0"))}${pvRet(avg("d1"))}${pvRet(avg("d2"))}${pvRet(avg("d3"))}${pvRet(avg("w1"))}${pvRet(avg("m1"))}<td colspan="9"></td></tr>
+            <tr class="rk-sum"><td colspan="7" class="l"><b>코스피</b></td>${kr(k.d0)}${kr(k.d1)}${kr(k.d2)}${kr(k.d3)}${kr(k.w1)}${kr(k.m1)}<td colspan="9"></td></tr>
+            </tbody></table></div>
+        ${dropped ? `<div class="pv-fold rk-drop"><b>어제 ${R.top_n}위 안 → 오늘 빠진 종목</b><ul>${dropped}</ul></div>` : ""}
+        <div class="kc-grid pv-cards">${cards}</div></section>`;
+}
+function pvJump(code) { const el = document.getElementById("rk-" + code); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+
 async function pvInit() {
     PV = await (await fetch("data/pivot.json?t=" + Date.now())).json();
     PV.byCode = Object.fromEntries(PV.items.map(it => [it.code, it]));
@@ -208,7 +284,7 @@ async function pvInit() {
         <b>돌파 고점 대비</b> 지금 종가 ÷ 돌파 기준선 − 1. <span class="pv-buy">0~+${r.buy_zone}%</span> = 매수 고려 구간(사용자 기준) · <b>박스 돌파 임박</b> 오늘까지 포함한 박스(최소 ${r.base_min}봉·폭 ${r.base_width}% 이내, 가장 긴 구간)를 아직 안 뚫었고 종가가 박스 고점의 −${r.near_pct}% 이내 + 50일선 위 (주황 음영·점선)<br>
         <b>선정</b> 1순위·대안 = Claude 의견(12/26). 매출 YoY = 최근 분기·최근 4분기 합(연결 우선), ${PV.y1}E 영업이익·PER = 컨센서스. 백테스트로 검증하지 않은 관찰용이며 매수 추천이 아닙니다.`;
     // 12/26 사용자: '베이스 돌파'·'패턴 차트' 두 탭, 둘 다 차트(돌파 + 임박), 섹터 목록은 접어 두고 누르면 펼침
-    document.getElementById("pv-jump").innerHTML = `<button class="pv-tab on" data-tab="final">최종 후보 6</button><button class="pv-tab" data-tab="base">베이스 돌파</button><button class="pv-tab" data-tab="conv">패턴 차트 (쐐기·삼각 수렴)</button>`
+    document.getElementById("pv-jump").innerHTML = `<button class="pv-tab on" data-tab="final">최종 후보 6</button><button class="pv-tab" data-tab="base">베이스 돌파</button><button class="pv-tab" data-tab="conv">패턴 차트 (쐐기·삼각·깃발)</button><button class="pv-tab" data-tab="rank">1~30등</button>`
         + `<label class="pv-filter"><input type="checkbox" id="pv-only"> 목록에서 매수 고려·임박만 보기</label>`;
     const grid = (xs, mode) => xs.length ? `<div class="kc-grid pv-cards">${xs.map(it => pvCard(it, mode)).join("")}</div>` : '<p class="pv-off">없음</p>';
     const head = (t, n, d) => `<h3 class="pv-h">${t} <span class="pv-off">${n}종목</span></h3>${d ? `<div class="pv-sub">${d}</div>` : ""}`;
@@ -240,18 +316,24 @@ async function pvInit() {
     const convs = PV.items.filter(it => it.conv);
     const cb = convs.filter(it => it.conv.state === "돌파").sort((a, b) => a.close / a.conv.level - b.close / b.conv.level);
     const ci = convs.filter(it => it.conv.state !== "돌파").sort((a, b) => a.conv.dist - b.conv.dist);
+    const flags = PV.items.filter(it => it.flag).sort((a, b) => (a.flag.state === "돌파" ? 0 : 1) - (b.flag.state === "돌파" ? 0 : 1) || a.flag.dist - b.flag.dist);
     const convHtml = `<section id="pv-tab-conv" hidden>
         ${head("수렴 패턴 돌파 — 최근 5거래일 안 위 추세선 돌파·유지", cb.length, "위 선에 가까운 순 · 주황 실선 = 위 추세선, 점선 = 아래 추세선, 세로 점선 = 돌파일")}${grid(cb, "conv")}
         ${head("수렴 패턴 임박 — 꼭짓점 60~105% 진행·거래량 감소·위 선 6% 안", ci.length, "위 선에 가까운 순")}${grid(ci, "conv")}
+        ${head("상승 깃발 — 깃대 +20%↑ 뒤 평행 하락 두 선·거래량 감소·되돌림 50% 안 (돌파 먼저)", flags.length, "파랑 실선 = 깃발 두 선, 가는 선 = 깃대 · D:/차트분석/플래그패턴 기준")}${grid(flags, "conv")}
         <h3 class="pv-h">전체 목록 <span class="pv-off">${convs.length}종목</span></h3>
         <div class="pv-wrap"><table class="pv-table pv-mini"><thead>${pvHeadRow(true, "conv")}</thead><tbody>${[...cb, ...ci].map(it => pvRow(it, true, "conv")).join("")}</tbody></table></div></section>`;
-    document.getElementById("pv-body").innerHTML = finalHtml + baseHtml + convHtml;
+    document.getElementById("pv-body").innerHTML = finalHtml + baseHtml + convHtml + pvRankHtml();
     document.querySelectorAll(".pv-tab").forEach(btn => btn.onclick = () => {
         document.querySelectorAll(".pv-tab").forEach(x => x.classList.toggle("on", x === btn));
         document.getElementById("pv-tab-final").hidden = btn.dataset.tab !== "final";
         document.getElementById("pv-tab-base").hidden = btn.dataset.tab !== "base";
         document.getElementById("pv-tab-conv").hidden = btn.dataset.tab !== "conv";
+        document.getElementById("pv-tab-rank").hidden = btn.dataset.tab !== "rank";
+        history.replaceState(null, "", "#" + btn.dataset.tab);
     });
+    const t0 = location.hash.slice(1);                    // 주소 #rank 로 바로 열기
+    if (t0) { const b0 = document.querySelector(`.pv-tab[data-tab="${t0}"]`); if (b0) b0.click(); }
     document.getElementById("pv-only").addEventListener("change", e => document.body.classList.toggle("pv-only", e.target.checked));
     const obs = new IntersectionObserver(es => es.forEach(e => {
         if (e.isIntersecting && !e.target.dataset.done) { e.target.dataset.done = "1"; pvShow(e.target, e.target.dataset.code, e.target.dataset.mode || undefined); }

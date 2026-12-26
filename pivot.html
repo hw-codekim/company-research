@@ -56,6 +56,24 @@ body.pv-only .pv-table tr.st2, body.pv-only .pv-table tr.st3 { display:none; }
 .pv-filter { font-size:0.8rem; color:#14315C; margin-left:auto; display:flex; align-items:center; gap:4px; cursor:pointer; }
 .pv-nowh { font-size:0.86rem; color:#14315C; margin:12px 0 6px; }
 .pv-mini { min-width:820px; }
+.pv-flag { color:#2E86C1; font-weight:600; }
+.rk-wrap { max-height:none; }
+.rk-table { font-size:0.74rem; min-width:1500px; }
+.rk-table th, .rk-table td { padding:4px 6px; }
+.rk-table th { font-size:0.72rem; line-height:1.25; }
+.rk-table td.rt { font-variant-numeric:tabular-nums; }
+.rk-table .rk-no { font-weight:700; color:#14315C; text-align:center; position:sticky; left:0; background:#fff; z-index:1; }
+.rk-table .rk-nm { position:sticky; left:34px; background:#fff; z-index:1; min-width:96px; }
+.rk-table th:first-child { left:0; z-index:3; } .rk-table th:nth-child(3) { position:sticky; left:34px; z-index:3; }
+.rk-table .rk-sec { min-width:90px; font-size:0.72rem; } .rk-table .rk-pat { min-width:110px; font-size:0.72rem; }
+.rk-table .rk-sc { color:#14315C; } .rk-table .rk-stop { color:#C0392B; }
+.rk-table tr.rk-warn td { background:#FFF7D6; } .rk-table tr.rk-warn td.rk-no, .rk-table tr.rk-warn td.rk-nm { background:#FFF7D6; }
+.rk-table tr.rk-sum td { background:#F3F6FA; border-top:1px solid #D7E0EC; }
+.rk-table tbody tr:hover td { background:#EEF4FB; }
+.rk-pill { display:inline-block; font-size:0.64rem; border-radius:3px; padding:0 4px; margin-right:2px; background:#F0F2F5; color:#999; }
+.rk-pill.on { background:#E3F4E8; color:#1E8449; font-weight:700; }
+.rk-new { font-size:0.64rem; font-weight:700; color:#fff; background:#D35400; border-radius:3px; padding:0 4px; }
+.rk-drop { margin:10px 0 14px; font-size:0.8rem; } .rk-drop ul { margin:4px 0 0; padding-left:18px; }
 @media (max-width:900px){ .pv-split, .pv-cards { grid-template-columns:1fr; } }
 .kc-card .pv-note { font-size:0.7rem; color:#7a869a; margin-bottom:4px; white-space:normal; }
 .pv-jump { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 16px; }
@@ -69,7 +87,7 @@ body.pv-only .pv-table tr.st2, body.pv-only .pv-table tr.st3 { display:none; }
     <div class="header-left">
         <div>
             <h1>27년 후보</h1>
-            <div class="sub">전 섹터 시총 3000억↑ · 베이스 돌파 · 수렴 패턴(쐐기·삼각) 돌파·임박</div>
+            <div class="sub">전 섹터 시총 3000억↑ · 베이스 돌파 · 수렴 패턴(쐐기·삼각)·깃발 · 1~30등(수급+주가+피벗)</div>
         </div>
         <nav class="site-nav" style="display:flex;gap:18px;margin-top:6px"><a href="index.html">기업분석</a><a href="watchlist.html">관심종목</a><a href="entry.html">초입</a><a href="foreign.html">외국인유입</a><a href="golden.html">골든크로스</a><a href="allcharts.html">모든차트</a><a href="pivot.html">27년후보</a><a href="events.html">일정</a></nav>
     </div>
@@ -84,6 +102,6 @@ body.pv-only .pv-table tr.st2, body.pv-only .pv-table tr.st3 { display:none; }
 <button id="scroll-top-btn" class="scroll-top-btn" title="맨 위로">▲ 최상위</button>
 
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
-<script src="assets/pivot.js?v=5"></script>
+<script src="assets/pivot.js?v=6"></script>
 </body>
 </html>
