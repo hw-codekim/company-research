@@ -19,6 +19,15 @@ function pvDraw(el, it) {
         if (t >= 0) lines.push({ xAxis: c.d[t], lineStyle: { color: "#7B4FB6", type: "dashed", width: 1 }, label: { show: false } });
         lines.push({ yAxis: b.high, lineStyle: { color: "#7B4FB6", type: "dotted", width: 1 }, label: { show: true, position: "insideEndTop", fontSize: 9, color: "#7B4FB6", formatter: "기준 " + pvNum(b.high) } });
     }
+    const cv = it.conv;                                   // 수렴 패턴 추세선(12/26)
+    if (cv && idx(cv.start) >= 0) {
+        const si = idx(cv.start), L = cv.lines, ei = Math.min(si + L.x_end, c.d.length - 1);
+        const at = (y0, y1) => y0 + (y1 - y0) / L.x_end * (ei - si);
+        const st = { color: "#F08C00", width: 2 };
+        lines.push([{ coord: [c.d[si], L.u0], lineStyle: st, label: { show: false } }, { coord: [c.d[ei], at(L.u0, L.u1)] }]);
+        lines.push([{ coord: [c.d[si], L.l0], lineStyle: { ...st, type: "dashed" }, label: { show: false } }, { coord: [c.d[ei], at(L.l0, L.l1)] }]);
+        if (cv.date && idx(cv.date) >= 0) lines.push({ xAxis: c.d[idx(cv.date)], lineStyle: { color: "#F08C00", type: "dashed", width: 1 }, label: { show: false } });
+    }
     if (it.candle && idx(it.candle.date) >= 0)
         lines.push({ xAxis: c.d[idx(it.candle.date)], lineStyle: { color: "#C0392B", type: "dashed", width: 1 }, label: { show: false } });
     chart.setOption({
@@ -52,11 +61,17 @@ function pvPattern(it) {
             <span class="pv-off">(박스 ${b.bars}봉 ${b.width}%, 거래량 ${b.vol}배)</span>`);
     }
     if (it.candle) out.push(`<span class="pv-pat bot">바닥 장대양봉 ${pvMD(it.candle.date)}</span> <span class="pv-off">(+${it.candle.body}%, ${it.candle.vol}배)</span>`);
+    if (it.conv) out.push(pvConv(it.conv));
     return out.join("<br>") || '<span class="pv-off">-</span>';
+}
+function pvConv(v) {
+    const tag = v.state === "돌파" ? `돌파 ${pvMD(v.date)}` : `임박 (위 선까지 +${v.dist}%)`;
+    return `<span class="pv-conv">${v.kind} ${tag}</span> <span class="pv-off">(${v.bars}봉, 수렴 ${v.prog}%, 거래량 ${v.vdec}배${v.vol ? `, 돌파일 ${v.vol}배` : ""})</span>`;
 }
 function pvState(it) {
     if (it.base) return `${pvNum(it.base.high)} <span class="${it.base.hold ? "pv-hold" : "pv-fail"}">${it.base.hold ? "유지" : "되밀림"} ${pvPct(it.base.since)}</span>`;
     if (it.candle) return `저가 ${pvNum(it.candle.low)} <span class="${it.candle.hold ? "pv-hold" : "pv-fail"}">${it.candle.hold ? "유지" : "이탈"}</span>`;
+    if (it.conv) return it.conv.state === "돌파" ? `위 선 ${pvNum(it.conv.level)} <span class="pv-hold">유지</span>` : `위 선 ${pvNum(it.conv.upper_now)}`;
     return "-";
 }
 const pvBadge = p => p ? `<span class="pv-badge ${p === "1순위" ? "p1" : "p2"}">${p}</span>` : "";
@@ -73,7 +88,13 @@ function pvComment(it) {
                         : `지금은 기준선 ${pvNum(b.high)} 아래 <span class="pv-fail">${pvPct(b.since)}</span> — 돌파 후 되밀림.`);
     }
     if (it.candle) out.push(`${pvMD(it.candle.date)} 바닥권 장대양봉(+${it.candle.body}%, 거래량 ${it.candle.vol}배). 그날 저가 ${pvNum(it.candle.low)} ${it.candle.hold ? "위에서 유지 중" : "를 이탈"}.`);
-    if (!it.base && !it.candle) out.push(`최근 ${PV.rule.lookback}거래일 안에 베이스 돌파·바닥 장대양봉 없음.`);
+    if (it.conv) {
+        const v = it.conv;
+        out.push(`${pvMD(v.start)}부터 ${v.bars}봉 <b>${v.kind}</b>(주황 실선 = 위 추세선, 점선 = 아래 추세선, 접점 ${v.tu}·${v.tl}). 꼭짓점까지 ${v.prog}% 진행, 거래량 끝 1/3이 처음 1/3의 ${v.vdec}배.`);
+        out.push(v.state === "돌파" ? `${pvMD(v.date)} 위 선(${pvNum(v.level)})을 거래량 ${v.vol}배로 돌파, 지금도 위 선 위.`
+                                   : `아직 돌파 전 — 오늘 위 선 ${pvNum(v.upper_now)}(종가 대비 +${v.dist}%). 거래량을 동반해 위 선 위로 마감하면 돌파.`);
+    }
+    if (!it.base && !it.candle && !it.conv) out.push(`최근 ${PV.rule.lookback}거래일 안에 베이스 돌파·바닥 장대양봉 없음.`);
     out.push(`50일선 ${pvPct(it.gap50, 0)} 이격${m50dir ? `, 50일선 ${m50dir}` : ""} · 150일선 ${it.above150 == null ? "-" : it.above150 ? "위" : "아래"} · 1년 고점 대비 ${pvPct(it.from_hi, 0)}.`);
     if (it.base && it.base.hold) out.push(`<span class="pv-off">관찰 기준: 종가가 기준선 ${pvNum(it.base.high)} 아래로 내려오면 돌파 실패로 봄.</span>`);
     return out.map(x => `<li>${x}</li>`).join("");
@@ -134,17 +155,18 @@ async function pvInit() {
         <b>섹터</b> ${PV.sectors.map(s => `${s.key} = ${s.desc}`).join(" · ")} · 섹터당 1종목 운용<br>
         <b>베이스 돌파</b> 돌파일 직전 연속 봉 구간에서 (최고가 − 최저가) ÷ 최고가 ≤ ${r.base_width}%, 최소 ${r.base_min}봉(만족하는 가장 긴 구간, 최대 ${r.base_max}봉) → 종가가 구간 최고가를 넘고 거래량 50일 평균 2배↑·전일 대비 상승, 최근 ${r.lookback}거래일 안. 차트의 보라 음영 = 박스, 점선 = 기준선(박스 최고가)<br>
         <b>바닥 베이스 돌파</b> 박스 저점이 1년 최저가의 1.15배 이내이고 1년 고점이 박스 고점의 1.25배 이상 · <b>바닥 장대양봉</b> 시가 대비 +6%↑·고가 근처 마감·거래량 3배↑·1년 최저 종가의 1.3배 이내 (빨간 점선)<br>
+        <b>수렴 패턴</b> 하락 쐐기(두 선 모두 하락, 위 선이 더 가파름)·상승 삼각(위 평평·아래 상승)·대칭 삼각(위 하락·아래 상승), 각 선 접점 2개↑, 폭이 처음의 60% 이하. <b>임박</b> = 진행 중·꼭짓점까지 60~105%·거래량 감소(끝 1/3 &lt; 처음 1/3의 0.9배)·종가가 위 선 6% 안, <b>돌파</b> = 최근 5거래일 안 위 선 위 마감·거래량 1.5배↑·지금도 유지. 주황 실선·점선 = 추세선. 2023~2026 전체 돌파의 20일 뒤 상승 44~47%(초벌, 시장 대비 미차감)<br>
         <b>선정</b> 1순위·대안 = Claude 의견(12/26). 매출 YoY = 최근 분기·최근 4분기 합(연결 우선), ${PV.y1}E 영업이익·PER = 컨센서스. 백테스트로 검증하지 않은 관찰용이며 매수 추천이 아닙니다.`;
     document.getElementById("pv-jump").innerHTML = PV.sectors.map((s, i) => `<a href="#pv-${i}">${s.key}</a>`).join("");
     document.getElementById("pv-body").innerHTML = PV.sectors.map((s, i) => {
         const items = PV.items.filter(it => it.sector === s.key);
-        const n = items.filter(it => it.base || it.candle).length;
+        const n = items.filter(it => it.base || it.candle).length, nc = items.filter(it => it.conv).length;
         const cards = items.filter(it => it.pick);
         return `<section class="pv-sec" id="pv-${i}"><h3>${s.key} <span style="font-weight:400;color:#888;font-size:0.82rem">· ${s.desc}</span></h3>
-            <div class="pv-sub">${items.length}종목 · 패턴 ${n} · 위 차트 = 선정 종목, 표의 종목명을 누르면 차트가 펼쳐집니다</div>
+            <div class="pv-sub">${items.length}종목 · 패턴 ${n} · 수렴 ${nc} · 위 차트 = 선정 종목, 표의 종목명을 누르면 차트가 펼쳐집니다</div>
             ${cards.length ? `<div class="kc-grid pv-cards">${cards.map(pvCard).join("")}</div>` : ""}
             <div class="pv-wrap"><table class="pv-table"><thead><tr><th>종목</th><th>시총</th><th>종가</th><th>매출 YoY<br>분기</th><th>매출 YoY<br>4분기</th>
-            <th>${PV.y1}E<br>영업이익</th><th>${PV.y1}E<br>PER</th><th>피벗 패턴</th><th>기준선 · 상태</th><th>50일선</th><th>150일선</th><th>내러티브</th></tr></thead>
+            <th>${PV.y1}E<br>영업이익</th><th>${PV.y1}E<br>PER</th><th>피벗 · 수렴 패턴</th><th>기준선 · 상태</th><th>50일선</th><th>150일선</th><th>내러티브</th></tr></thead>
             <tbody>${items.map(pvRow).join("")}</tbody></table></div></section>`;
     }).join("");
     const obs = new IntersectionObserver(es => es.forEach(e => {
