@@ -14,7 +14,7 @@
 .pv-sec h3 { font-size:1rem; color:#14315C; margin:0 0 4px; }
 .pv-sec .pv-sub { font-size:0.78rem; color:#888; margin:0 0 10px; }
 .pv-wrap { overflow-x:auto; background:#fff; border:1px solid #D7E0EC; border-radius:4px; }
-.pv-table { border-collapse:collapse; width:100%; font-size:0.78rem; min-width:1080px; }
+.pv-table { border-collapse:collapse; width:100%; font-size:0.78rem; min-width:960px; }
 .pv-table th, .pv-table td { border-bottom:1px solid #EEF1F6; padding:6px 8px; text-align:right; white-space:nowrap; }
 .pv-table th { background:#F3F6FA; color:#14315C; text-align:center; position:sticky; top:0; }
 .pv-table td.l { text-align:left; white-space:normal; }
@@ -39,6 +39,16 @@
 .pv-info a { color:#14213D; text-decoration:none; } .pv-info a:hover { text-decoration:underline; }
 .pv-dt { color:#888; font-size:0.72rem; margin-right:3px; }
 .pv-sum { color:#666; font-size:0.72rem; margin:2px 0 4px; }
+.pv-buy { color:#1E8449; font-weight:700; } .pv-over { color:#B9770E; } .pv-near { color:#C77700; font-weight:600; }
+.pv-tag { display:inline-block; font-size:0.64rem; border-radius:3px; padding:0 4px; font-weight:700; }
+.pv-tag.buy { background:#E3F4E8; color:#1E8449; } .pv-tag.near { background:#FFF1DC; color:#C77700; }
+.pv-table td.since { font-size:0.84rem; }
+.pv-table tr.st0 td:first-child { box-shadow: inset 3px 0 0 #1E8449; } .pv-table tr.st1 td:first-child { box-shadow: inset 3px 0 0 #F08C00; }
+body.pv-only .pv-table tr.st2, body.pv-only .pv-table tr.st3 { display:none; }
+.pv-jump { align-items:center; }
+.pv-filter { font-size:0.8rem; color:#14315C; margin-left:auto; display:flex; align-items:center; gap:4px; cursor:pointer; }
+.pv-nowh { font-size:0.86rem; color:#14315C; margin:12px 0 6px; }
+.pv-mini { min-width:820px; }
 @media (max-width:900px){ .pv-split, .pv-cards { grid-template-columns:1fr; } }
 .kc-card .pv-note { font-size:0.7rem; color:#7a869a; margin-bottom:4px; white-space:normal; }
 .pv-jump { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 16px; }
@@ -67,6 +77,6 @@
 <button id="scroll-top-btn" class="scroll-top-btn" title="맨 위로">▲ 최상위</button>
 
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
-<script src="assets/pivot.js?v=2"></script>
+<script src="assets/pivot.js?v=3"></script>
 </body>
 </html>
