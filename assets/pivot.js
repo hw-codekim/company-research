@@ -261,7 +261,6 @@ function pvRankHtml() {
         <div class="kc-chart" data-code="${it.code}" data-mode="rank"></div></div>`).join("");
     return `<section id="pv-tab-rank" hidden>
         <h3 class="pv-h">1~${R.top_n}등 <span class="pv-off">${PV.asof} 종가 · 매일 15:40 갱신 · 피벗 > 수익률 > 수급 > 섹터 안 시총 증가율 > 27E 영업이익 YoY > 이벤트</span></h3>
-        ${pvRegime(R.regime)}
         <div class="pv-sub">점수 = 피벗 ${W.pivot}(기준선 0~+5% 위 최고·−5~0% 임박·+5~15% 절반 + 깨짐 가격이 가까울수록) + 수익률 ${W.price}(1년 고점 근접 + 1개월 수익률) + 수급 ${W.flow}(외국인 20일 순매수 ÷ 시총)
         + 섹터 안 시총 증가율 ${W.capg}(60거래일, 같은 섹터 안 순위) + 27E 영업이익 YoY ${W.op}(흑자전환 만점) + 이벤트 ${W.ev_stock + W.ev_sector + W.ev_rev}(30일 안 실적·IR ${W.ev_stock}·주총 ${W.ev_stock / 2}, 섹터 행사 ${W.ev_sector}, 컨센 8주 +3%↑ ${W.ev_rev}).
         12/27 백테스트(2025-04~2026-12)로 각 항목 계산을 두 해 모두 통한 쪽으로 바꿈 — '기록' 탭. 점수에 마우스를 올리면 항목별 점수.
@@ -303,7 +302,7 @@ async function pvRecord() {
     const hold = (A.holding || []).map(x => `<tr><td class="nm">${pvEsc(x.name)}</td><td>${pvMD(x.in)}</td><td>${pvNum(x.entry)}</td><td>${pvNum(x.close)}</td>${cell(x.ret)}${cell(x.peak_dd)}<td>${pvNum(x.stop)}</td><td>${x.days}일</td></tr>`).join("");
     const trs = (A.trades || []).slice(0, 80).map(t => `<tr><td>${pvMD(t.in)}</td><td>${pvMD(t.out)}</td><td class="nm">${pvEsc(t.name)}</td><td>${pvNum(t.entry)}</td><td>${pvNum(t.exit)}</td>${cell(t.ret)}<td>${t.days}일</td><td class="l">${pvEsc(t.why)}</td></tr>`).join("");
     const acctHtml = `<h3 class="pv-h">가상 운용 계좌 <span class="pv-off">${R.from} 시작 · 규칙대로 자동 기록</span></h3>
-        <div class="pv-rule"><b>규칙</b> 코스피 50일선 위에서만 신규 매수 · 그날 상위 ${A.rule.entry_top}등 중 빈 자리만큼 다음 날 시가 매수(최대 ${A.rule.n}종목, 동일 금액) ·
+        <div class="pv-rule"><b>규칙</b> ${A.rule.regime ? "코스피 50일선 위에서만 신규 매수 · " : ""}그날 상위 ${A.rule.entry_top}등 중 빈 자리만큼 다음 날 시가 매수(최대 ${A.rule.n}종목, 동일 금액) ·
             오르는 동안 보유 · <b>매도</b> = 종가가 편입 때 깨짐 가격 아래 / 보유 중 최고 종가 대비 −${A.rule.trail * 100}% / 보유 ${A.rule.lag_days}일↑ 그리고 ${A.rule.lag_days}일 수익률이 그날 상위 30 평균보다 낮음(뒤처짐) → 다음 날 시가 · 비용 ${A.rule.cost * 100}%<br>
             <b>결과</b> 누적 <span class="${pvCls(A.total)}"><b>${pvPct(A.total)}</b></span> vs 코스피 ${pvPct(A.kospi_total)} · 최대 낙폭 ${pvPct(A.mdd)} · 매매 ${A.n_trades}건 · 이긴 비율 ${A.win}% · 건당 평균 ${pvPct(A.avg)} · 지금 현금 ${A.cash}%
             <span class="pv-off">· 매도 이유 ${Object.entries(why).map(([k, v]) => `${k} ${v}`).join(" · ")}</span></div>
@@ -324,15 +323,14 @@ async function pvRecord() {
     box.innerHTML = `
         <h3 class="pv-h">기록 <span class="pv-off">${R.from} ~ ${R.to} · ${R.n_days}거래일 · 갱신 ${R.generated_at}</span></h3>
         <div class="pv-rule"><b>원칙</b> 순위가 높을수록 오를 확률이 높아야 한다 → 아래 성적표가 위에서 아래로 상승 확률이 줄어드는지 매일 확인, 어긋나면 배점을 고친다.<br>
-            <b>순위 순서(전체 기간)</b> (상승 확률이 1~5 ≥ 6~10 ≥ 11~20 ≥ 21~30 ≥ 31~150인가) ${mono}<br>
+            <b>순위 순서</b> (상승 확률이 1~5 ≥ 6~10 ≥ 11~20 ≥ 21~30 ≥ 31~150인가) ${mono}<br>
             <b>순위상관</b> 날마다 순위와 이후 수익률의 순위상관 평균(+면 높은 순위가 더 오름) ${ic || "-"}<br>
             <span class="pv-off">12/26 이전 기록은 같은 방식으로 다시 계산한 값(이벤트 일정은 11/10 이후만 있음). 비용·체결 미반영, 표본이 짧아 날마다 크게 바뀔 수 있음.</span></div>
-        ${pvRegime(PV.rank && PV.rank.regime)}
-        <h3 class="pv-h">순위별 성적표 — 코스피 50일선 위 <span class="pv-off">${R.regime_days.up}일 · 순위를 쓰는 구간 · 그날 종가 → 이후 N거래일</span></h3>
-        <div class="pv-wrap"><table class="pv-table rc-table">${scHead}<tbody>${scT(R.scorecard_up)}</tbody></table></div>
-        <h3 class="pv-h">순위별 성적표 — 코스피 50일선 아래 <span class="pv-off">${R.regime_days.down}일 · 상위가 오히려 약했던 구간</span></h3>
-        <div class="pv-wrap"><table class="pv-table rc-table">${scHead}<tbody>${scT(R.scorecard_dn)}</tbody></table></div>
-        <details class="pv-fold"><summary>전체 기간 성적표</summary><div class="pv-wrap"><table class="pv-table rc-table">${scHead}<tbody>${scT(R.scorecard)}</tbody></table></div></details>
+        <h3 class="pv-h">순위별 성적표 <span class="pv-off">${R.n_days}거래일 · 그날 종가 → 이후 N거래일</span></h3>
+        <div class="pv-wrap"><table class="pv-table rc-table">${scHead}<tbody>${scT(R.scorecard)}</tbody></table></div>
+        <details class="pv-fold"><summary>참고: 코스피 50일선 위·아래로 나눈 성적표 (기준으로 쓰지 않음)</summary>
+            <div class="pv-nowh">50일선 위 ${R.regime_days.up}일</div><div class="pv-wrap"><table class="pv-table rc-table">${scHead}<tbody>${scT(R.scorecard_up)}</tbody></table></div>
+            <div class="pv-nowh">50일선 아래 ${R.regime_days.down}일</div><div class="pv-wrap"><table class="pv-table rc-table">${scHead}<tbody>${scT(R.scorecard_dn)}</tbody></table></div></details>
         ${acctHtml}
         <h3 class="pv-h">가상 포트폴리오 누적 <span class="pv-off">매일 종가에 그날 상위 5·10·30 동일 비중 → 다음 날 종가 (매일 교체, 비용 미반영)</span></h3>
         <div class="kc-card"><div class="kc-chart" id="rc-curve" style="height:300px"></div></div>
