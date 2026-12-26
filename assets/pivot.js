@@ -226,6 +226,7 @@ function pvMove(r) {
     const d = r.prev - r.rank;
     return d > 0 ? `<span class="up">▲${d}</span>` : d < 0 ? `<span class="down">▼${-d}</span>` : '<span class="pv-off">-</span>';
 }
+const pvParts = p => `피벗 ${p.pivot} · 수익률 ${p.price} · 수급 ${p.flow} · 시총 증가 ${p.capg} · 27E 이익 ${p.op} · 이벤트 ${p.event} · 가점 ${p.bonus} · 감점 ${p.pen}`;
 function pvRankHtml() {
     const R = PV.rank; if (!R) return '<section id="pv-tab-rank" hidden><p class="pv-off">순위 데이터 없음</p></section>';
     const days = R.days.map(pvMD), k = R.kospi, W = R.weights;
@@ -238,11 +239,15 @@ function pvRankHtml() {
             <td class="rk-no">${r.rank}</td><td>${pvMove(r)}</td>
             <td class="nm rk-nm"><a onclick="pvJump('${it.code}')">${pvEsc(it.name)}</a></td>
             <td class="l rk-sec">${pvEsc(it.sector)}<span class="pv-off"> ${r.sec_rank}/${PV.sectors.length}</span></td>
-            <td class="rk-sc"><b>${r.score.toFixed(1)}</b></td>
-            <td class="rk-pl">${pill(r.pillars[2], "피벗 " + r.parts.pivot.toFixed(0))}${pill(r.pillars[1], "수익률 " + r.parts.price.toFixed(0))}${pill(r.pillars[0], "수급 " + r.parts.flow.toFixed(0))}</td>
+            <td class="rk-sc" title="${pvEsc(pvParts(r.parts))}"><b>${r.score.toFixed(1)}</b></td>
+            <td class="rk-pl">${pill(r.pillars[2], "피벗 " + r.parts.pivot.toFixed(0))}${pill(r.pillars[1], "수익률 " + r.parts.price.toFixed(0))}${pill(r.pillars[0], "수급 " + r.parts.flow.toFixed(0))}<br>
+                <span class="rk-sm">시총 ${r.parts.capg.toFixed(0)} · 이익 ${r.parts.op.toFixed(0)} · 이벤트 ${r.parts.event.toFixed(0)}${r.parts.bonus ? " · 가점 " + r.parts.bonus : ""}${r.parts.pen ? ` · <span class="down">감점 ${r.parts.pen}</span>` : ""}</span></td>
             <td>${pvNum(it.close)}</td>
             ${pvRet(it.ret.d0)}${pvRet(it.ret.d1)}${pvRet(it.ret.d2)}${pvRet(it.ret.d3)}${pvRet(it.ret.w1)}${pvRet(it.ret.m1)}${pvRet(r.ret_in)}
             <td>${pvEok(f.f5)}</td><td>${pvEok(f.f20)}</td><td>${pvEok(f.o5)}</td><td>${pvEok(f.o20)}</td><td>${f.streak ?? "-"}</td>
+            <td class="${pvCls(r.capg)}">${pvPct(r.capg, 0)}</td>
+            <td>${r.op_turn27 ? '<span class="up">흑자전환</span>' : r.op_g27 == null ? '<span class="pv-off">-</span>' : `<span class="${pvCls(r.op_g27)}">${pvPct(r.op_g27, 0)}</span>`}${r.op_rev != null && Math.abs(r.op_rev) >= 3 ? `<br><span class="rk-sm ${pvCls(r.op_rev)}">컨센 ${pvPct(r.op_rev, 0)}</span>` : ""}</td>
+            <td class="l rk-ev">${(r.events || []).map(pvEsc).join("<br>") || '<span class="pv-off">-</span>'}</td>
             <td class="l rk-pat">${pvEsc(it.pattern)}</td>
             <td>${it.buy ? `${pvNum(it.buy)} <span class="pv-off">${pvPct(it.buy_dist)}</span>` : "-"}</td>
             <td class="rk-stop">${pvNum(it.stop)} <b>${pvPct(it.stop_dist)}</b></td></tr>`;
@@ -255,17 +260,19 @@ function pvRankHtml() {
         <div class="pv-note">외국인 20일 ${pvEok((r.flow || {}).f20)}억 · 기관 20일 ${pvEok((r.flow || {}).o20)}억 · <b style="color:#C0392B">깨짐 ${pvNum(it.stop)} (${pvPct(it.stop_dist)})</b> ${pvEsc(it.stop_note)}</div>
         <div class="kc-chart" data-code="${it.code}" data-mode="rank"></div></div>`).join("");
     return `<section id="pv-tab-rank" hidden>
-        <h3 class="pv-h">1~${R.top_n}등 <span class="pv-off">${PV.asof} 종가 · 매일 15:40 갱신 · 차트 피벗 > 수익률 > 수급 순으로 가중</span></h3>
-        <div class="pv-sub">점수 = 피벗 ${W.pivot}(돌파 유지 0~+5% 최고 → 수렴·깃발 돌파 → 돌파 임박) + 수익률 ${W.px_m1 + W.px_w1 + W.px_trend + W.px_high}(1M ${W.px_m1}·1W ${W.px_w1}·50일선 ${W.px_trend}·1년 고점 ${W.px_high}) + 수급 ${W.flow_stock + W.flow_sector + W.flow_accel}(종목 ${W.flow_stock}: 20일 외국인·기관 중 큰 쪽 ÷ 시총, 섹터 ${W.flow_sector}, 5일 가속 ${W.flow_accel}) + 셋 동시 +${W.bonus} − 과열·느슨한 패턴.
+        <h3 class="pv-h">1~${R.top_n}등 <span class="pv-off">${PV.asof} 종가 · 매일 15:40 갱신 · 피벗 > 수익률 > 수급 > 섹터 안 시총 증가율 > 27E 영업이익 YoY > 이벤트</span></h3>
+        <div class="pv-sub">점수 = 피벗 ${W.pivot}(돌파 유지 0~+5% 최고 → 수렴·깃발 돌파 → 돌파 임박) + 수익률 ${W.px_m1 + W.px_w1 + W.px_trend + W.px_high}(1M·1W·50일선·1년 고점) + 수급 ${W.flow_stock + W.flow_sector + W.flow_accel}(20일 외국인·기관 중 큰 쪽 ÷ 시총, 섹터, 5일 가속)
+        + 섹터 안 시총 증가율 ${W.capg}(60거래일, 같은 섹터 안 순위) + 27E 영업이익 YoY ${W.op}(흑자전환 만점) + 이벤트 ${W.ev_stock + W.ev_sector + W.ev_rev}(30일 안 실적·IR ${W.ev_stock}·주총 ${W.ev_stock / 2}, 섹터 행사 ${W.ev_sector}, 컨센 8주 +3%↑ ${W.ev_rev})
+        + 피벗·수익률·수급 동시 +${W.bonus} − 과열·느슨한 패턴. 점수에 마우스를 올리면 항목별 점수.
         <b style="color:#C0392B">깨짐</b> = 패턴이 깨지는 가격(종가 이탈 시 손절, 기준선 −12% 넘지 않게). 노란 줄 = 깨짐까지 4% 안. 외국인·기관 단위 억원. 백테스트로 검증하지 않은 관찰용 점수.</div>
         <div class="pv-wrap rk-wrap"><table class="pv-table rk-table"><thead><tr>
             <th>순위</th><th>변화</th><th>종목</th><th>섹터<br><span class="pv-off">수급순위</span></th><th>점수</th><th>피벗 · 수익률 · 수급</th><th>종가</th>
             <th>D<br><span class="pv-off">${days[5] || ""}</span></th><th>D-1<br><span class="pv-off">${days[4] || ""}</span></th><th>D-2<br><span class="pv-off">${days[3] || ""}</span></th><th>D-3<br><span class="pv-off">${days[2] || ""}</span></th>
-            <th>1W</th><th>1M</th><th>편입 후</th><th>외국인<br>5일</th><th>외국인<br>20일</th><th>기관<br>5일</th><th>기관<br>20일</th><th>연속<br>순매수</th>
+            <th>1W</th><th>1M</th><th>편입 후</th><th>외국인<br>5일</th><th>외국인<br>20일</th><th>기관<br>5일</th><th>기관<br>20일</th><th>연속<br>순매수</th><th>시총<br>60일</th><th>27E 영업<br>이익 YoY</th><th>이벤트<br><span class="pv-off">30일 안</span></th>
             <th>피벗 패턴</th><th>기준선<br><span class="pv-off">대비</span></th><th>깨짐 가격<br><span class="pv-off">거리</span></th></tr></thead>
             <tbody>${tr}
-            <tr class="rk-sum"><td colspan="7" class="l"><b>${R.top_n}종목 평균</b></td>${pvRet(avg("d0"))}${pvRet(avg("d1"))}${pvRet(avg("d2"))}${pvRet(avg("d3"))}${pvRet(avg("w1"))}${pvRet(avg("m1"))}<td colspan="9"></td></tr>
-            <tr class="rk-sum"><td colspan="7" class="l"><b>코스피</b></td>${kr(k.d0)}${kr(k.d1)}${kr(k.d2)}${kr(k.d3)}${kr(k.w1)}${kr(k.m1)}<td colspan="9"></td></tr>
+            <tr class="rk-sum"><td colspan="7" class="l"><b>${R.top_n}종목 평균</b></td>${pvRet(avg("d0"))}${pvRet(avg("d1"))}${pvRet(avg("d2"))}${pvRet(avg("d3"))}${pvRet(avg("w1"))}${pvRet(avg("m1"))}<td colspan="12"></td></tr>
+            <tr class="rk-sum"><td colspan="7" class="l"><b>코스피</b></td>${kr(k.d0)}${kr(k.d1)}${kr(k.d2)}${kr(k.d3)}${kr(k.w1)}${kr(k.m1)}<td colspan="12"></td></tr>
             </tbody></table></div>
         ${dropped ? `<div class="pv-fold rk-drop"><b>어제 ${R.top_n}위 안 → 오늘 빠진 종목</b><ul>${dropped}</ul></div>` : ""}
         <div class="kc-grid pv-cards">${cards}</div></section>`;
