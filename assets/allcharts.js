@@ -38,9 +38,15 @@ const acData = {};      // id → chart data
 const acLive = new Map();   // element → echarts instance
 let acObs;
 
+// 12/26: 최근일 종가가 150일선 위면 카드 테두리 빨강
+function acAbove150(c) {
+    const m = c.ma150 && c.ma150[c.ma150.length - 1], last = c.c[c.c.length - 1];
+    return m != null && last > m;
+}
+
 function acCard(it) {
     acData[it.code] = it.chart;
-    return `<div class="kc-card" data-q="${acEsc((it.name + " " + it.code).toLowerCase())}">
+    return `<div class="kc-card${acAbove150(it.chart) ? " ac-above150" : ""}" data-q="${acEsc((it.name + " " + it.code).toLowerCase())}">
         <div class="kc-card-label"><div class="kc-card-left"><span class="kc-card-name">
             <a href="https://finance.naver.com/item/main.naver?code=${it.code}" target="_blank" rel="noopener">${acEsc(it.name)}</a></span>
             <span class="kc-card-mktcap">${it.code}</span></div><span class="kc-card-mktcap">시총 ${acCap(it.cap)}</span></div>

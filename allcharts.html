@@ -17,6 +17,7 @@
 .ac-idx-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:26px; }
 .ac-idx-grid .kc-chart { height:340px; }
 .kc-sector { scroll-margin-top:90px; }
+.kc-card.ac-above150 { border:2px solid #D9534F; padding:7px; }
 .up { color:#D9534F; } .down { color:#3B6FB6; }
 .kc-card-name a { color:#14213D; text-decoration:none; }
 .kc-card-name a:hover { text-decoration:underline; }
@@ -45,6 +46,7 @@
         <span class="kc-legend-dot" style="background:#5BAA6B"></span>20일선
         <span class="kc-legend-dot" style="background:#F08C00;margin-left:8px"></span>50일선
         <span class="kc-legend-dot" style="background:#888;margin-left:8px"></span>150일선
+        · <span style="border:2px solid #D9534F;border-radius:3px;padding:0 5px">빨간 테두리</span> = 최근일 종가가 150일선 위
         · 섹터는 시총 합 큰 순, 섹터 안은 시총 큰 순 · <span id="ac-meta"></span>
     </p>
     <h3 class="kc-sector-title">지수</h3>
@@ -57,6 +59,6 @@
 <button id="scroll-top-btn" class="scroll-top-btn" title="맨 위로">▲ 최상위</button>
 
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
-<script src="assets/allcharts.js?v=1"></script>
+<script src="assets/allcharts.js?v=2"></script>
 </body>
 </html>
