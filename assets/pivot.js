@@ -62,6 +62,40 @@ function pvState(it) {
 const pvBadge = p => p ? `<span class="pv-badge ${p === "1순위" ? "p1" : "p2"}">${p}</span>` : "";
 const pvOp = it => it.op_turn ? "흑자전환" : pvPct(it.op_g, 0);
 
+// 차트 오른쪽 설명(12/26): 차트 해설(자동 문장) + 실적·내러티브 + 최근 리포트 3 + 최근 뉴스 5 (stock_daily_extra 캐시)
+function pvComment(it) {
+    const c = it.chart, n = c.c.length, m = c.ma50, out = [];
+    const m50dir = m[n - 1] != null && m[n - 11] != null ? (m[n - 1] > m[n - 11] ? "상승" : "하락") : null;
+    if (it.base) {
+        const b = it.base;
+        out.push(`${pvMD(b.start)}~${pvMD(b.end)} <b>${b.bars}봉 박스</b>(폭 ${b.width}%)를 ${pvMD(b.date)}에 거래량 ${b.vol}배로 돌파${b.type.startsWith("바닥") ? " — 1년 바닥권에서 만든 박스" : ""}.`);
+        out.push(b.hold ? `지금은 기준선 ${pvNum(b.high)} 위 <span class="pv-hold">${pvPct(b.since)}</span>로 돌파를 지키는 중.`
+                        : `지금은 기준선 ${pvNum(b.high)} 아래 <span class="pv-fail">${pvPct(b.since)}</span> — 돌파 후 되밀림.`);
+    }
+    if (it.candle) out.push(`${pvMD(it.candle.date)} 바닥권 장대양봉(+${it.candle.body}%, 거래량 ${it.candle.vol}배). 그날 저가 ${pvNum(it.candle.low)} ${it.candle.hold ? "위에서 유지 중" : "를 이탈"}.`);
+    if (!it.base && !it.candle) out.push(`최근 ${PV.rule.lookback}거래일 안에 베이스 돌파·바닥 장대양봉 없음.`);
+    out.push(`50일선 ${pvPct(it.gap50, 0)} 이격${m50dir ? `, 50일선 ${m50dir}` : ""} · 150일선 ${it.above150 == null ? "-" : it.above150 ? "위" : "아래"} · 1년 고점 대비 ${pvPct(it.from_hi, 0)}.`);
+    if (it.base && it.base.hold) out.push(`<span class="pv-off">관찰 기준: 종가가 기준선 ${pvNum(it.base.high)} 아래로 내려오면 돌파 실패로 봄.</span>`);
+    return out.map(x => `<li>${x}</li>`).join("");
+}
+function pvInfo(it) {
+    const reps = (it.reports || []).map(r => `<li><span class="pv-dt">${pvMD(r.dt)}</span> ${pvEsc(r.broker)} · ${pvEsc(r.title)}
+        <span class="pv-off">${pvEsc(r.op || "")}${r.tp ? " · 목표 " + pvNum(r.tp) : ""}</span>${r.sum ? `<div class="pv-sum">${pvEsc(r.sum)}${r.sum.length >= 260 ? "…" : ""}</div>` : ""}</li>`).join("");
+    const news = (it.news || []).map(x => `<li><span class="pv-dt">${pvEsc((x.dt || "").slice(5, 10).replace("-", "/"))}</span>
+        <a href="${pvEsc(x.url)}" target="_blank" rel="noopener noreferrer">${pvEsc(x.title)}</a> <span class="pv-off">${pvEsc(x.press || "")}</span></li>`).join("");
+    return `<div class="pv-info">
+        <h4>차트</h4><ul>${pvComment(it)}</ul>
+        <h4>실적 · 내러티브</h4><ul><li>매출 YoY 분기 ${pvPct(it.q_yoy, 0)} · 4분기 합 ${pvPct(it.ttm_yoy, 0)} · ${PV.y1}E 영업이익 ${pvOp(it)}${it.per1 ? ` · ${PV.y1}E PER ${it.per1}` : ""}</li>
+        ${it.narr ? `<li>${pvEsc(it.narr)}</li>` : ""}</ul>
+        <h4>최근 리포트</h4>${reps ? `<ul>${reps}</ul>` : '<p class="pv-off">최근 1년 리포트 없음</p>'}
+        <h4>최근 뉴스</h4>${news ? `<ul>${news}</ul>` : '<p class="pv-off">뉴스 없음</p>'}
+        <p class="pv-off" style="margin-top:6px">뉴스·리포트 수집일 ${it.extra_date || "-"} (네이버 증권)</p></div>`;
+}
+function pvHead(it) {
+    return `<div class="kc-card-label"><div class="kc-card-left"><span class="kc-card-name">${pvEsc(it.name)}${pvBadge(it.pick)}</span>
+        <span class="kc-card-mktcap">${it.code}</span></div><span class="kc-card-mktcap">시총 ${pvCap(it.cap)} · ${pvNum(it.close)}원</span></div>`;
+}
+
 function pvCard(it) {
     return `<div class="kc-card"><div class="kc-card-label"><div class="kc-card-left"><span class="kc-card-name">${pvEsc(it.name)}${pvBadge(it.pick)}</span>
         <span class="kc-card-mktcap">${it.code}</span></div><span class="kc-card-mktcap">시총 ${pvCap(it.cap)}</span></div>
@@ -87,7 +121,7 @@ function pvToggle(a, code) {
     if (next && next.classList.contains("pv-inline")) { next.remove(); return; }
     const row = document.createElement("tr");
     row.className = "pv-inline";
-    row.innerHTML = `<td colspan="12"><div class="kc-chart"></div></td>`;
+    row.innerHTML = `<td colspan="12"><div class="pv-split"><div class="kc-card">${pvHead(PV.byCode[code])}<div class="kc-chart"></div></div>${pvInfo(PV.byCode[code])}</div></td>`;
     tr.after(row);
     pvDraw(row.querySelector(".kc-chart"), PV.byCode[code]);
 }

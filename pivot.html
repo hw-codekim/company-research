@@ -28,9 +28,18 @@
 .pv-hold { color:#1E8449; font-weight:600; } .pv-fail { color:#999; }
 .up { color:#D9534F; } .down { color:#3B6FB6; }
 .pv-inline td { background:#FAFBFD; padding:8px; }
-.pv-inline .kc-chart { height:320px; }
-.pv-cards { margin:0 0 12px; }
-.pv-cards .kc-chart { height:300px; }
+.pv-inline > td { padding:10px 8px; white-space:normal; text-align:left; }
+.pv-split { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; align-items:stretch; }
+.pv-split .kc-chart, .pv-cards .kc-chart { height:360px; }
+.pv-cards { margin:0 0 12px; grid-template-columns:repeat(2, minmax(0, 1fr)); }
+.pv-info { background:#fff; border:1px solid #D7E0EC; border-radius:3px; padding:10px 14px; font-size:0.78rem; color:#333; line-height:1.55; max-height:420px; overflow-y:auto; }
+.pv-info h4 { font-size:0.78rem; color:#14315C; margin:8px 0 3px; border-bottom:1px solid #EEF1F6; padding-bottom:2px; }
+.pv-info h4:first-child { margin-top:0; }
+.pv-info ul { margin:0; padding-left:16px; } .pv-info li { margin:2px 0; } .pv-info p { margin:2px 0; }
+.pv-info a { color:#14213D; text-decoration:none; } .pv-info a:hover { text-decoration:underline; }
+.pv-dt { color:#888; font-size:0.72rem; margin-right:3px; }
+.pv-sum { color:#666; font-size:0.72rem; margin:2px 0 4px; }
+@media (max-width:900px){ .pv-split, .pv-cards { grid-template-columns:1fr; } }
 .kc-card .pv-note { font-size:0.7rem; color:#7a869a; margin-bottom:4px; white-space:normal; }
 .pv-jump { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 16px; }
 .pv-jump a { font-size:0.8rem; color:#14315C; background:#fff; border:1px solid #D7E0EC; border-radius:12px; padding:3px 10px; text-decoration:none; }
@@ -58,6 +67,6 @@
 <button id="scroll-top-btn" class="scroll-top-btn" title="맨 위로">▲ 최상위</button>
 
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
-<script src="assets/pivot.js?v=1"></script>
+<script src="assets/pivot.js?v=2"></script>
 </body>
 </html>
