@@ -1,4 +1,4 @@
-// 27년 후보(pivot.html, 2026-12-26): data/pivot.json + data/pivot/{code}.json — 탭 '베이스 돌파'(매수 고려·임박 차트 + 접힌 섹터 목록) · '패턴 차트'(수렴 패턴 돌파·임박 차트)
+// 27년 후보(pivot.html, 2026-12-26): data/pivot.json + data/pivot/{code}.json — 탭 '베이스 돌파'(매수 고려·임박 차트 + 접힌 섹터 목록) · '패턴 차트'(수렴 패턴 돌파·임박 차트) · '최종 후보 6'(12/26, 매수 기준·차트 깨짐 선)
 const pvEsc = s => String(s ?? "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
 const pvPct = (v, d = 1) => v == null ? "-" : (v > 0 ? "+" : "") + v.toFixed(d) + "%";
 const pvCls = v => v > 0 ? "up" : v < 0 ? "down" : "";
@@ -17,12 +17,12 @@ function pvDraw(el, it, mode) {          // mode: base = 박스만 · conv = 추
     const vol = c.v.map((v, i) => ({ value: v, itemStyle: { color: c.c[i] >= c.o[i] ? "#E8A39C" : "#9DB5D9" } }));
     const idx = dd => c.dd.indexOf(dd);
     const b = it.base, areas = [], lines = [];
-    const showB = mode !== "conv", showC = mode !== "base";
+    const showB = mode !== "conv", showC = mode !== "base";   // final = 모두 + 매수 기준·차트 깨짐
     if (b && showB) {
         const s = Math.max(0, idx(b.start)), e = idx(b.end), t = idx(b.date);
         if (e >= 0) areas.push([{ xAxis: c.d[s === -1 ? 0 : s], yAxis: b.low, itemStyle: { color: "rgba(123,79,182,0.08)" } }, { xAxis: c.d[e], yAxis: b.high }]);
-        if (t >= 0) lines.push({ xAxis: c.d[t], lineStyle: { color: "#7B4FB6", type: "dashed", width: 1 }, label: { show: false } });
-        lines.push({ yAxis: b.high, lineStyle: { color: "#7B4FB6", type: "dotted", width: 1 }, label: { show: true, position: "insideEndTop", fontSize: 9, color: "#7B4FB6", formatter: "기준 " + pvNum(b.high) } });
+        if (t >= 0) lines.push({ xAxis: c.d[t], lineStyle: { color: "#7B4FB6", type: "solid", width: 0.8, opacity: 0.6 }, label: { show: false } });
+        lines.push({ yAxis: b.high, lineStyle: { color: "#7B4FB6", type: "solid", width: 1.2 }, label: { show: true, position: "insideEndTop", fontSize: 9, color: "#7B4FB6", formatter: "기준 " + pvNum(b.high) } });
     }
     const cv = it.conv;                                   // 수렴 패턴 추세선(12/26)
     if (cv && showC && idx(cv.start) >= 0) {
@@ -30,16 +30,21 @@ function pvDraw(el, it, mode) {          // mode: base = 박스만 · conv = 추
         const at = (y0, y1) => y0 + (y1 - y0) / L.x_end * (ei - si);
         const st = { color: "#F08C00", width: 2 };
         lines.push([{ coord: [c.d[si], L.u0], lineStyle: st, label: { show: false } }, { coord: [c.d[ei], at(L.u0, L.u1)] }]);
-        lines.push([{ coord: [c.d[si], L.l0], lineStyle: { ...st, type: "dashed" }, label: { show: false } }, { coord: [c.d[ei], at(L.l0, L.l1)] }]);
-        if (cv.date && idx(cv.date) >= 0) lines.push({ xAxis: c.d[idx(cv.date)], lineStyle: { color: "#F08C00", type: "dashed", width: 1 }, label: { show: false } });
+        lines.push([{ coord: [c.d[si], L.l0], lineStyle: st, label: { show: false } }, { coord: [c.d[ei], at(L.l0, L.l1)] }]);
+        if (cv.date && idx(cv.date) >= 0) lines.push({ xAxis: c.d[idx(cv.date)], lineStyle: { color: "#F08C00", type: "solid", width: 0.8, opacity: 0.6 }, label: { show: false } });
     }
     const nb = it.near;                                   // 돌파 임박 박스(12/26)
     if (nb && showB && idx(nb.start) >= 0) {
         areas.push([{ xAxis: c.d[idx(nb.start)], yAxis: nb.low, itemStyle: { color: "rgba(240,140,0,0.10)" } }, { xAxis: c.d[c.d.length - 1], yAxis: nb.high }]);
-        lines.push({ yAxis: nb.high, lineStyle: { color: "#C77700", type: "dotted", width: 1 }, label: { show: true, position: "insideStartTop", fontSize: 9, color: "#C77700", formatter: "박스 고점 " + pvNum(nb.high) } });
+        lines.push({ yAxis: nb.high, lineStyle: { color: "#C77700", type: "solid", width: 1.2 }, label: { show: true, position: "insideStartTop", fontSize: 9, color: "#C77700", formatter: "박스 고점 " + pvNum(nb.high) } });
+    }
+    if (it.final && mode === "final") {                   // 최종 후보: 매수 기준(초록)·차트 깨짐(빨강) 실선
+        const f = it.final;
+        lines.push({ yAxis: f.pivot, lineStyle: { color: "#1E8449", type: "solid", width: 1.6 }, label: { show: true, position: "insideStartTop", fontSize: 10, color: "#1E8449", formatter: "매수 기준 " + pvNum(f.pivot) } });
+        lines.push({ yAxis: f.stop, lineStyle: { color: "#C0392B", type: "solid", width: 1.6 }, label: { show: true, position: "insideStartBottom", fontSize: 10, color: "#C0392B", formatter: "차트 깨짐 " + pvNum(f.stop) } });
     }
     if (it.candle && showB && idx(it.candle.date) >= 0)
-        lines.push({ xAxis: c.d[idx(it.candle.date)], lineStyle: { color: "#C0392B", type: "dashed", width: 1 }, label: { show: false } });
+        lines.push({ xAxis: c.d[idx(it.candle.date)], lineStyle: { color: "#C0392B", type: "solid", width: 0.8, opacity: 0.6 }, label: { show: false } });
     chart.setOption({
         animation: false,
         tooltip: { trigger: "axis", axisPointer: { type: "cross" }, confine: true, textStyle: { fontSize: 11 },
@@ -157,6 +162,15 @@ function pvCard(it, mode) {
         <div class="kc-chart" data-code="${it.code}" data-mode="${mode || ""}"></div></div>`;
 }
 
+function pvFinalCard(it) {
+    const f = it.final, z = (v => `${pvPct((v / it.close - 1) * 100)}`);
+    return `<div class="kc-card pv-final"><div class="kc-card-label"><div class="kc-card-left"><span class="kc-card-name">${f.rank}. ${pvEsc(it.name)}</span>
+        <span class="kc-card-mktcap">${it.code} · ${pvEsc(it.sector)}</span></div><span class="kc-card-mktcap">시총 ${pvCap(it.cap)} · ${pvNum(it.close)}원</span></div>
+        <div class="kc-chart" data-code="${it.code}" data-mode="final"></div>
+        <ul class="pv-why"><li><b>현금흐름</b> ${pvEsc(f.cash)}</li><li><b>내러티브</b> ${pvEsc(f.narr)}</li>
+        <li><b>이벤트·기대</b> ${pvEsc(f.event)}</li><li><b>차트</b> ${pvEsc(f.chart)}</li>
+        <li><b class="pv-buy">매수 기준 ${pvNum(f.pivot)}</b> (${z(f.pivot)}) · <b style="color:#C0392B">차트 깨짐 ${pvNum(f.stop)}</b> (${z(f.stop)}, 매수 기준 대비 ${pvPct((f.stop / f.pivot - 1) * 100)}) <span class="pv-off">— ${pvEsc(f.stop_note)}</span></li></ul></div>`;
+}
 function pvRow(it, withSector, mode) {
     return `<tr class="st${pvStage(it, mode)}${it.pick ? " pick" : ""}" data-code="${it.code}">
         ${withSector ? `<td class="nm" style="font-weight:400">${pvEsc(it.sector)}</td>` : ""}
@@ -194,7 +208,7 @@ async function pvInit() {
         <b>돌파 고점 대비</b> 지금 종가 ÷ 돌파 기준선 − 1. <span class="pv-buy">0~+${r.buy_zone}%</span> = 매수 고려 구간(사용자 기준) · <b>박스 돌파 임박</b> 오늘까지 포함한 박스(최소 ${r.base_min}봉·폭 ${r.base_width}% 이내, 가장 긴 구간)를 아직 안 뚫었고 종가가 박스 고점의 −${r.near_pct}% 이내 + 50일선 위 (주황 음영·점선)<br>
         <b>선정</b> 1순위·대안 = Claude 의견(12/26). 매출 YoY = 최근 분기·최근 4분기 합(연결 우선), ${PV.y1}E 영업이익·PER = 컨센서스. 백테스트로 검증하지 않은 관찰용이며 매수 추천이 아닙니다.`;
     // 12/26 사용자: '베이스 돌파'·'패턴 차트' 두 탭, 둘 다 차트(돌파 + 임박), 섹터 목록은 접어 두고 누르면 펼침
-    document.getElementById("pv-jump").innerHTML = `<button class="pv-tab on" data-tab="base">베이스 돌파</button><button class="pv-tab" data-tab="conv">패턴 차트 (쐐기·삼각 수렴)</button>`
+    document.getElementById("pv-jump").innerHTML = `<button class="pv-tab on" data-tab="final">최종 후보 6</button><button class="pv-tab" data-tab="base">베이스 돌파</button><button class="pv-tab" data-tab="conv">패턴 차트 (쐐기·삼각 수렴)</button>`
         + `<label class="pv-filter"><input type="checkbox" id="pv-only"> 목록에서 매수 고려·임박만 보기</label>`;
     const grid = (xs, mode) => xs.length ? `<div class="kc-grid pv-cards">${xs.map(it => pvCard(it, mode)).join("")}</div>` : '<p class="pv-off">없음</p>';
     const head = (t, n, d) => `<h3 class="pv-h">${t} <span class="pv-off">${n}종목</span></h3>${d ? `<div class="pv-sub">${d}</div>` : ""}`;
@@ -210,7 +224,13 @@ async function pvInit() {
             <div class="pv-wrap"><table class="pv-table"><thead>${pvHeadRow(false, "base")}</thead>
             <tbody>${items.map(it => pvRow(it, false, "base")).join("")}</tbody></table></div></details>`;
     }).join("");
-    const baseHtml = `<section id="pv-tab-base">
+    const fin = PV.items.filter(it => it.final).sort((a, b) => a.final.rank - b.final.rank);
+    const finalHtml = `<section id="pv-tab-final">
+        <h3 class="pv-h">최종 후보 6 <span class="pv-off">${PV.asof} 종가 기준 · 같은 섹터 안 현금흐름 상위 + 내러티브 + 차트 완성 직전 + 이벤트·기대</span></h3>
+        <div class="pv-sub">초록 실선 = 매수 기준(박스 고점 — 거래량 동반 돌파 확인 후), 빨강 실선 = 차트 깨짐(종가로 이탈하면 매도). Claude 선정이며 판단은 사용자.</div>
+        <div class="kc-grid pv-cards">${fin.map(pvFinalCard).join("")}</div>
+        <p class="pv-off" style="font-size:0.76rem">${pvEsc(PV.rule.final_note || "")}</p></section>`;
+    const baseHtml = `<section id="pv-tab-base" hidden>
         ${head(`매수 고려 — 박스 돌파 후 기준선 위 0~+${r.buy_zone}%`, z0.length, "기준선에 가까운 순 · 보라 음영 = 돌파한 박스, 점선 = 기준선")}${grid(z0, "base")}
         ${head(`박스 돌파 임박 — 박스 고점 −${r.near_pct}% 이내`, z1.length, "고점에 가까운 순 · 주황 음영 = 아직 안 뚫은 박스")}${grid(z1, "base")}
         <h3 class="pv-h">섹터별 종목 목록 <span class="pv-off">${PV.sectors.length}개 섹터 · 섹터를 누르면 펼쳐짐</span></h3>
@@ -225,9 +245,10 @@ async function pvInit() {
         ${head("수렴 패턴 임박 — 꼭짓점 60~105% 진행·거래량 감소·위 선 6% 안", ci.length, "위 선에 가까운 순")}${grid(ci, "conv")}
         <h3 class="pv-h">전체 목록 <span class="pv-off">${convs.length}종목</span></h3>
         <div class="pv-wrap"><table class="pv-table pv-mini"><thead>${pvHeadRow(true, "conv")}</thead><tbody>${[...cb, ...ci].map(it => pvRow(it, true, "conv")).join("")}</tbody></table></div></section>`;
-    document.getElementById("pv-body").innerHTML = baseHtml + convHtml;
+    document.getElementById("pv-body").innerHTML = finalHtml + baseHtml + convHtml;
     document.querySelectorAll(".pv-tab").forEach(btn => btn.onclick = () => {
         document.querySelectorAll(".pv-tab").forEach(x => x.classList.toggle("on", x === btn));
+        document.getElementById("pv-tab-final").hidden = btn.dataset.tab !== "final";
         document.getElementById("pv-tab-base").hidden = btn.dataset.tab !== "base";
         document.getElementById("pv-tab-conv").hidden = btn.dataset.tab !== "conv";
     });
