@@ -5,6 +5,7 @@
   search/*.json  업종(sector·mid)·시총(cap, 억)·최근 10일 수급 flow(frgn·inst, 억)
   index_detail.json  코스피·코스닥 일봉 chart(이평 포함)·table(시장 거래대금 value, 원)
 출력: data/foreign.json, data/golden.json  (assets/watchlist.js 형식: tiers[].items[], extra 열)
+      data/allcharts.json  모든차트(allcharts.html): 시총 3,000억↑ 섹터별 3개월 일봉 + 코스피·코스닥 (12/26)
 
 대상: 시총 1,000억 이상, 마지막 거래일 데이터가 있는 종목
 실행: python tools/export_signal_pages.py [--data <stock-screening/data 경로>]
@@ -148,7 +149,7 @@ def index_block(idx, key):
     return {"key": key, "label": idx[key]["label"], "close": close[-1], "ma50_now": ma50[-1], "above": above, "days": days,
             "gap": r1(pct(close[-1], ma50[-1]), 2),
             "d": [r["date"][5:].replace("-", "/") for r in t], "o": [r["open"] for r in t], "h": [r["high"] for r in t],
-            "l": [r["low"] for r in t], "c": [r["close"] for r in t],
+            "l": [r["low"] for r in t], "c": [r["close"] for r in t], "v": [r.get("volume") for r in t],
             "ma20": [r["ma"].get("20") for r in t], "ma50": [r["ma"].get("50") for r in t], "ma150": [r["ma"].get("150") for r in t]}
 
 
@@ -313,6 +314,27 @@ def golden_signal(u):
             "vol_mult": r1(mult), "surge_chg": r1(pct(c[k], c[k - 1])), "vs150": r1(pct(c[-1], m150[-1])), "_cross": d[cross]}
 
 
+# ── 모든차트 (12/26 사용자: 시총 3,000억↑ 전 종목 3개월 캔들+거래량, 섹터별, 맨 위 코스피·코스닥) ──
+ALL_MIN_CAP = 3000      # 억
+
+
+def allcharts_page(idx, univ, gen, asof):
+    by_sec = {}
+    for u in univ:
+        if (u["s"].get("cap") or 0) < ALL_MIN_CAP:
+            continue
+        p = u["p"]
+        by_sec.setdefault(u["sector"], []).append({
+            "code": u["code"], "name": u["s"].get("name"), "market": u["s"].get("market"), "mid": u["s"].get("mid") or "",
+            "cap": round(u["s"].get("cap") or 0), "close": p["close"][-1], "d1": returns(p)["d1"], "m1": returns(p)["m1"],
+            "chart": chart(p)})
+    sectors = [{"sector": sec, "cap": sum(it["cap"] for it in items), "items": sorted(items, key=lambda it: -it["cap"])}
+               for sec, items in by_sec.items()]
+    sectors.sort(key=lambda r: (r["sector"] == "기타", -r["cap"]))     # 섹터 = 시총 합 큰 순, 기타 맨 아래
+    return {"generated_at": gen, "asof": asof, "min_cap": ALL_MIN_CAP,
+            "indices": [index_block(idx, "kospi"), index_block(idx, "kosdaq")], "sectors": sectors}
+
+
 def write(name, obj):
     path = os.path.join(OUT_DIR, name)
     with open(path, "w", encoding="utf-8") as f:
@@ -368,6 +390,10 @@ def main(data_dir=DEFAULT_DATA, iv_path=IV_DEFAULT):
                          "items": g}]}
     write("golden.json", golden)
 
+    allc = allcharts_page(idx, univ, gen, asof)
+    write("allcharts.json", allc)
+    n_all = sum(len(r["items"]) for r in allc["sectors"])
+
     for name, obj in (("foreign", foreign), ("golden", golden)):
         codes = [it["code"] for t in obj["tiers"] for it in t["items"]]
         assert len(codes) == len(set(codes)), f"{name}: 종목 중복"
@@ -376,7 +402,7 @@ def main(data_dir=DEFAULT_DATA, iv_path=IV_DEFAULT):
     cnt = {}
     for u in univ:
         cnt[u["sector"]] = cnt.get(u["sector"], 0) + 1
-    print(f"[export_signal_pages] 기준 {asof} · 대상 {len(univ)}종목 · 외국인유입 {len(t_all)} · 골든크로스 {len(g)}")
+    print(f"[export_signal_pages] 기준 {asof} · 대상 {len(univ)}종목 · 외국인유입 {len(t_all)} · 골든크로스 {len(g)} · 모든차트 {n_all}")
     print("  외국인유입:", [it["name"] for it in t_all])
     print("  종목수 조선·원전·보안·우주항공:", cnt.get("조선"), cnt.get("원전"), cnt.get("보안"), cnt.get("우주항공"))
     print("  지수:", [(b["label"], "위" if b["above"] else "아래", b["days"]) for b in foreign["indices"]])
