@@ -167,7 +167,7 @@ function pvFinalCard(it) {
     return `<div class="kc-card pv-final"><div class="kc-card-label"><div class="kc-card-left"><span class="kc-card-name">${f.rank}. ${pvEsc(it.name)}</span>
         <span class="kc-card-mktcap">${it.code} · ${pvEsc(it.sector)}</span></div><span class="kc-card-mktcap">시총 ${pvCap(it.cap)} · ${pvNum(it.close)}원</span></div>
         <div class="kc-chart" data-code="${it.code}" data-mode="final"></div>
-        <ul class="pv-why"><li><b>현금흐름</b> ${pvEsc(f.cash)}</li><li><b>내러티브</b> ${pvEsc(f.narr)}</li>
+        <ul class="pv-why"><li><b>수급</b> ${pvEsc(f.flow)}</li><li><b>내러티브</b> ${pvEsc(f.narr)}</li>
         <li><b>이벤트·기대</b> ${pvEsc(f.event)}</li><li><b>차트</b> ${pvEsc(f.chart)}</li>
         <li><b class="pv-buy">매수 기준 ${pvNum(f.pivot)}</b> (${z(f.pivot)}) · <b style="color:#C0392B">차트 깨짐 ${pvNum(f.stop)}</b> (${z(f.stop)}, 매수 기준 대비 ${pvPct((f.stop / f.pivot - 1) * 100)}) <span class="pv-off">— ${pvEsc(f.stop_note)}</span></li></ul></div>`;
 }
@@ -226,7 +226,7 @@ async function pvInit() {
     }).join("");
     const fin = PV.items.filter(it => it.final).sort((a, b) => a.final.rank - b.final.rank);
     const finalHtml = `<section id="pv-tab-final">
-        <h3 class="pv-h">최종 후보 6 <span class="pv-off">${PV.asof} 종가 기준 · 같은 섹터 안 현금흐름 상위 + 내러티브 + 차트 완성 직전 + 이벤트·기대</span></h3>
+        <h3 class="pv-h">최종 후보 6 <span class="pv-off">${PV.asof} 종가 기준 · 같은 섹터 안 수급(외국인+기관 순매수) 상위 + 내러티브 + 차트 완성 직전 + 이벤트·기대</span></h3>
         <div class="pv-sub">초록 실선 = 매수 기준(박스 고점 — 거래량 동반 돌파 확인 후), 빨강 실선 = 차트 깨짐(종가로 이탈하면 매도). Claude 선정이며 판단은 사용자.</div>
         <div class="kc-grid pv-cards">${fin.map(pvFinalCard).join("")}</div>
         <p class="pv-off" style="font-size:0.76rem">${pvEsc(PV.rule.final_note || "")}</p></section>`;
