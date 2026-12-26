@@ -239,7 +239,7 @@ function pvRankHtml() {
             <td class="nm rk-nm"><a onclick="pvJump('${it.code}')">${pvEsc(it.name)}</a></td>
             <td class="l rk-sec">${pvEsc(it.sector)}<span class="pv-off"> ${r.sec_rank}/${PV.sectors.length}</span></td>
             <td class="rk-sc"><b>${r.score.toFixed(1)}</b></td>
-            <td class="rk-pl">${pill(r.pillars[0], "수급 " + r.parts.flow.toFixed(0))}${pill(r.pillars[1], "주가 " + r.parts.price.toFixed(0))}${pill(r.pillars[2], "피벗 " + r.parts.pivot)}</td>
+            <td class="rk-pl">${pill(r.pillars[2], "피벗 " + r.parts.pivot.toFixed(0))}${pill(r.pillars[1], "수익률 " + r.parts.price.toFixed(0))}${pill(r.pillars[0], "수급 " + r.parts.flow.toFixed(0))}</td>
             <td>${pvNum(it.close)}</td>
             ${pvRet(it.ret.d0)}${pvRet(it.ret.d1)}${pvRet(it.ret.d2)}${pvRet(it.ret.d3)}${pvRet(it.ret.w1)}${pvRet(it.ret.m1)}${pvRet(r.ret_in)}
             <td>${pvEok(f.f5)}</td><td>${pvEok(f.f20)}</td><td>${pvEok(f.o5)}</td><td>${pvEok(f.o20)}</td><td>${f.streak ?? "-"}</td>
@@ -255,11 +255,11 @@ function pvRankHtml() {
         <div class="pv-note">외국인 20일 ${pvEok((r.flow || {}).f20)}억 · 기관 20일 ${pvEok((r.flow || {}).o20)}억 · <b style="color:#C0392B">깨짐 ${pvNum(it.stop)} (${pvPct(it.stop_dist)})</b> ${pvEsc(it.stop_note)}</div>
         <div class="kc-chart" data-code="${it.code}" data-mode="rank"></div></div>`).join("");
     return `<section id="pv-tab-rank" hidden>
-        <h3 class="pv-h">1~${R.top_n}등 <span class="pv-off">${PV.asof} 종가 · 매일 15:40 갱신 · 섹터 외국인·기관 수급 + 주가 상승 + 의미 있는 피벗</span></h3>
-        <div class="pv-sub">점수 = 수급 ${W.flow_stock + W.flow_sector + W.flow_accel}(종목 ${W.flow_stock}: 20일 외국인·기관 중 큰 쪽 ÷ 시총, 섹터 ${W.flow_sector}, 5일 가속 ${W.flow_accel}) + 주가 ${W.px_m1 + W.px_w1 + W.px_trend + W.px_high}(1M·1W·50일선·1년 고점) + 피벗 35(돌파 유지 0~+5% 최고) + 셋 동시 +${W.bonus} − 과열·느슨한 패턴.
+        <h3 class="pv-h">1~${R.top_n}등 <span class="pv-off">${PV.asof} 종가 · 매일 15:40 갱신 · 차트 피벗 > 수익률 > 수급 순으로 가중</span></h3>
+        <div class="pv-sub">점수 = 피벗 ${W.pivot}(돌파 유지 0~+5% 최고 → 수렴·깃발 돌파 → 돌파 임박) + 수익률 ${W.px_m1 + W.px_w1 + W.px_trend + W.px_high}(1M ${W.px_m1}·1W ${W.px_w1}·50일선 ${W.px_trend}·1년 고점 ${W.px_high}) + 수급 ${W.flow_stock + W.flow_sector + W.flow_accel}(종목 ${W.flow_stock}: 20일 외국인·기관 중 큰 쪽 ÷ 시총, 섹터 ${W.flow_sector}, 5일 가속 ${W.flow_accel}) + 셋 동시 +${W.bonus} − 과열·느슨한 패턴.
         <b style="color:#C0392B">깨짐</b> = 패턴이 깨지는 가격(종가 이탈 시 손절, 기준선 −12% 넘지 않게). 노란 줄 = 깨짐까지 4% 안. 외국인·기관 단위 억원. 백테스트로 검증하지 않은 관찰용 점수.</div>
         <div class="pv-wrap rk-wrap"><table class="pv-table rk-table"><thead><tr>
-            <th>순위</th><th>변화</th><th>종목</th><th>섹터<br><span class="pv-off">수급순위</span></th><th>점수</th><th>수급 · 주가 · 피벗</th><th>종가</th>
+            <th>순위</th><th>변화</th><th>종목</th><th>섹터<br><span class="pv-off">수급순위</span></th><th>점수</th><th>피벗 · 수익률 · 수급</th><th>종가</th>
             <th>D<br><span class="pv-off">${days[5] || ""}</span></th><th>D-1<br><span class="pv-off">${days[4] || ""}</span></th><th>D-2<br><span class="pv-off">${days[3] || ""}</span></th><th>D-3<br><span class="pv-off">${days[2] || ""}</span></th>
             <th>1W</th><th>1M</th><th>편입 후</th><th>외국인<br>5일</th><th>외국인<br>20일</th><th>기관<br>5일</th><th>기관<br>20일</th><th>연속<br>순매수</th>
             <th>피벗 패턴</th><th>기준선<br><span class="pv-off">대비</span></th><th>깨짐 가격<br><span class="pv-off">거리</span></th></tr></thead>
