@@ -46,6 +46,12 @@
 .pv-table tr.st0 td:first-child { box-shadow: inset 3px 0 0 #1E8449; } .pv-table tr.st1 td:first-child { box-shadow: inset 3px 0 0 #F08C00; }
 body.pv-only .pv-table tr.st2, body.pv-only .pv-table tr.st3 { display:none; }
 .pv-jump { align-items:center; }
+.pv-tab { font-size:0.9rem; font-weight:700; color:#14315C; background:#fff; border:1px solid #D7E0EC; border-radius:4px; padding:6px 14px; cursor:pointer; }
+.pv-tab.on { background:#14315C; color:#fff; border-color:#14315C; }
+.pv-h { font-size:1rem; color:#14315C; margin:22px 0 4px; } .pv-h .pv-off { font-weight:400; font-size:0.8rem; }
+.pv-fold { background:#fff; border:1px solid #D7E0EC; border-radius:4px; padding:8px 12px; margin:0 0 8px; }
+.pv-fold summary { cursor:pointer; font-size:0.9rem; color:#14315C; } .pv-fold[open] summary { margin-bottom:8px; }
+.pv-fold .pv-off { font-size:0.78rem; }
 .pv-filter { font-size:0.8rem; color:#14315C; margin-left:auto; display:flex; align-items:center; gap:4px; cursor:pointer; }
 .pv-nowh { font-size:0.86rem; color:#14315C; margin:12px 0 6px; }
 .pv-mini { min-width:820px; }
@@ -62,7 +68,7 @@ body.pv-only .pv-table tr.st2, body.pv-only .pv-table tr.st3 { display:none; }
     <div class="header-left">
         <div>
             <h1>27년 후보</h1>
-            <div class="sub">섹터당 1종목 · 내러티브 + 매출 증가 + 시총 · 피벗(베이스 돌파) 자리</div>
+            <div class="sub">전 섹터 시총 3000억↑ · 베이스 돌파 · 수렴 패턴(쐐기·삼각) 돌파·임박</div>
         </div>
         <nav class="site-nav" style="display:flex;gap:18px;margin-top:6px"><a href="index.html">기업분석</a><a href="watchlist.html">관심종목</a><a href="entry.html">초입</a><a href="foreign.html">외국인유입</a><a href="golden.html">골든크로스</a><a href="allcharts.html">모든차트</a><a href="pivot.html">27년후보</a><a href="events.html">일정</a></nav>
     </div>
@@ -77,6 +83,6 @@ body.pv-only .pv-table tr.st2, body.pv-only .pv-table tr.st3 { display:none; }
 <button id="scroll-top-btn" class="scroll-top-btn" title="맨 위로">▲ 최상위</button>
 
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
-<script src="assets/pivot.js?v=3"></script>
+<script src="assets/pivot.js?v=4"></script>
 </body>
 </html>
